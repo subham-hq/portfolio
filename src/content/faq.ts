@@ -11,6 +11,8 @@
  * claim something a first technical screen would contradict.
  */
 
+import { mergedCount, mergedProjectNames, spell } from "./open-source";
+
 export interface Faq {
   question: string;
   answer: string;
@@ -30,7 +32,7 @@ export const faqs: Faq[] = [
     question: "You have no commercial software experience. Why hire you?",
     answer:
       "Correct, and I would not argue the point. What I would offer instead is " +
-      "three pull requests merged into Litestar and Strawberry GraphQL — libraries " +
+      `${spell(mergedCount)} pull requests merged into ${mergedProjectNames} — projects ` +
       "other people ship on — each reviewed by a maintainer who had no reason to be " +
       "generous. That is the closest public evidence there is of working inside a " +
       "codebase I did not write, to someone else's standard. Underneath it sits " +

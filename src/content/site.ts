@@ -6,7 +6,12 @@
  * updating the site never means editing JSX.
  */
 
-import { mergedCount, mergedProjectCount } from "./open-source";
+import {
+  mergedCount,
+  mergedProjectCount,
+  mergedProjectNames,
+  spell,
+} from "./open-source";
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ??
@@ -121,11 +126,10 @@ export const bio = {
      with narrative. */
   metaDescription:
     "Subham Bhattacharya — backend engineer working in Python. Merged contributions " +
-    "to Litestar and Strawberry GraphQL, multi-tenant systems, async services. " +
-    "CS at BITS Pilani. Building toward AI/ML systems.",
+    `to ${mergedProjectNames}. CS at BITS Pilani. Building toward AI/ML systems.`,
 
   ogDescription:
-    "Backend engineer working in Python. Three merged pull requests in widely used " +
+    `Backend engineer working in Python. ${spell(mergedCount, true)} merged pull requests in widely used ` +
     "Python projects, multi-tenant architecture, FastAPI and asyncio under strict " +
     "typing. Studying Computer Science at BITS Pilani.",
 } as const;

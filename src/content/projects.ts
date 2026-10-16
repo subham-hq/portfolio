@@ -82,6 +82,12 @@ export const projects: Project[] = [
       "Git workflows",
     ],
     repoNote: "Private by design — hackathon submission. Walkthrough on request.",
+    demo: "https://youtu.be/2DRy2nJ82qw",
+    video: {
+      id: "2DRy2nJ82qw",
+      title: "Postmark: Tracing a Phishing Email to Its Earliest Reliable Hop",
+      caption: "Demo walkthrough",
+    },
     featured: true,
     facts: [
       { key: "Role", value: "Team lead — six engineers, backend owner" },

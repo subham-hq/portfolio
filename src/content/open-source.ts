@@ -42,6 +42,39 @@ export interface UpstreamProject {
 
 export const upstream: UpstreamProject[] = [
   {
+    id: "opentelemetry",
+    name: "OpenTelemetry",
+    repo: "open-telemetry/opentelemetry-python-contrib",
+    url: "https://github.com/open-telemetry/opentelemetry-python-contrib",
+    blurb:
+      "CNCF observability framework — the instrumentation and exporter packages for Python.",
+    contributions: [
+      {
+        number: 5134,
+        title: "Fix the inverted insecure_skip_verify TLS option",
+        url: "https://github.com/open-telemetry/opentelemetry-python-contrib/pull/5134",
+        state: "merged",
+        date: "2026-10-07",
+        detail:
+          "The Prometheus remote-write exporter passed tls_config's " +
+          "insecure_skip_verify straight through as the verify argument to " +
+          "requests.post, which inverted it: True kept certificate checks on, " +
+          "and False — the value that reads as the safe choice — silently " +
+          "turned them off, leaving metric exports open to interception by " +
+          "anything on the network path. The fix is one word, negating the value " +
+          "so the option means what the Prometheus remote_write setting it is " +
+          "named after means. It shipped with a regression test parametrized over " +
+          "both values that fails before the change and passes after, plus a " +
+          "manual check against a self-signed HTTPS server.",
+        closes: {
+          label: "#1467",
+          url: "https://github.com/open-telemetry/opentelemetry-python-contrib/issues/1467",
+        },
+        tags: ["TLS", "Security", "Observability", "Prometheus", "Regression test"],
+      },
+    ],
+  },
+  {
     id: "litestar",
     name: "Litestar",
     repo: "litestar-org/litestar",
@@ -165,3 +198,37 @@ export const projectCount = upstream.length;
 export const mergedProjectCount = upstream.filter((p) =>
   p.contributions.some((c) => c.state === "merged"),
 ).length;
+
+/**
+ * Projects with merged work, joined for prose: "OpenTelemetry, Litestar and
+ * Strawberry GraphQL". Sentences that name the projects read from this rather
+ * than spelling them out, so adding an entry above updates every one of them.
+ * The last time a project was added, five hand-typed sentences went stale.
+ */
+export const mergedProjectNames: string = (() => {
+  const names = upstream
+    .filter((p) => p.contributions.some((c) => c.state === "merged"))
+    .map((p) => p.name);
+  const last = names.pop() ?? "";
+  return names.length > 0 ? `${names.join(", ")} and ${last}` : last;
+})();
+
+const SMALL_NUMBERS = [
+  "zero",
+  "one",
+  "two",
+  "three",
+  "four",
+  "five",
+  "six",
+  "seven",
+  "eight",
+  "nine",
+  "ten",
+] as const;
+
+/** Spells small counts out for prose ("four pull requests"), numerals past ten. */
+export function spell(n: number, capitalise = false): string {
+  const word = SMALL_NUMBERS[n] ?? String(n);
+  return capitalise ? word.charAt(0).toUpperCase() + word.slice(1) : word;
+}

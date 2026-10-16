@@ -7,6 +7,8 @@
  * so a reader can see the two threads of your history without reading a word.
  */
 
+import { mergedCount, mergedProjectCount, spell, upstream } from "./open-source";
+
 export type Track = "systems" | "operations";
 
 export interface TimelineEntry {
@@ -64,15 +66,16 @@ export const timeline: TimelineEntry[] = [
     start: "2026-08",
     end: "present",
     title: "Open-source contributor — Python ecosystem",
-    org: "Litestar · Strawberry GraphQL · KubeEdge Ianvs",
+    org: upstream.map((p) => p.name).join(" · "),
     track: "systems",
     points: [
-      "Three pull requests merged into two widely used Python projects, reviewed by core maintainers.",
+      `${spell(mergedCount, true)} pull requests merged into ${spell(mergedProjectCount)} widely used Python projects, reviewed by core maintainers.`,
+      "OpenTelemetry: closed a silent TLS verification bypass in the Prometheus remote-write exporter, where the safe-looking setting turned certificate checks off.",
       "Litestar: corrected HTTP semantics for multipart part-limit violations — 413 in place of 400, with regression tests and a breaking-change note.",
       "Strawberry GraphQL: corrected PEP 681 dataclass_transform metadata so static type-checker behaviour matches runtime.",
       "Two further fixes in review upstream on KubeEdge Ianvs, a CNCF edge-AI benchmarking framework.",
     ],
-    tags: ["Python", "HTTP semantics", "PEP 681", "mypy", "pytest", "Code review"],
+    tags: ["Python", "TLS", "HTTP semantics", "PEP 681", "mypy", "pytest", "Code review"],
   },
   {
     id: "sih",
