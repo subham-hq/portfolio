@@ -31,7 +31,7 @@ export const timeline: TimelineEntry[] = [
     org: "Birla Institute of Technology and Science, Pilani",
     track: "systems",
     points: [
-      "Semester 1 GPA 10.00 / 10.00.",
+      "CGPA 10.00 / 10.00.",
       "Concentration in computing systems and systems programming.",
       "Coursework so far: Computing Systems (C, pointers, memory), Discrete Mathematics, Linear Algebra.",
       "Ahead: operating systems, TCP/IP and client–server architecture, then multi-core and GPGPU programming.",
@@ -200,9 +200,9 @@ export const academicRecord = {
   mode: "Digital Learning Division · online",
   span: "Mar 2026 — Mar 2030",
   gpa: "10.00 / 10.00",
-  gpaScope: "Semester 1",
+  gpaScope: "CGPA",
   gradeSheet:
-    "https://drive.google.com/file/d/1cmoGGjo0JJqvOfm7dNUd6ReuAp0rZw04/view?usp=sharing",
+    "https://reports.bitspilani-digital.edu.in/documents/870cf6d27b894e18b1e5f170fc9c01af",
   coursework: [
     "Introduction to Computing Systems — C, pointers, memory",
     "Discrete Mathematics",
