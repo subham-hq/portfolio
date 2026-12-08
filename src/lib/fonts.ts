@@ -1,37 +1,22 @@
-import { Archivo, IBM_Plex_Mono, Instrument_Sans } from "next/font/google";
+import { Inter } from "next/font/google";
 
 /**
- * Three families, three jobs. Self-hosted by next/font at build time, so there
- * is no render-blocking request to a font CDN and no layout shift.
+ * One family for everything. Inter is built for screens, has true tabular
+ * figures for dates and numbers, and stays neutral at every size. That suits a
+ * site whose job is to be read, not looked at.
  *
- * This is the one build-time network dependency in the project: next/font
- * fetches these from Google Fonts during compilation. If that host is
- * unreachable the build fails loudly rather than degrading, which is the
- * correct behaviour — a silently fallback-rendered site is worse than a build
- * you can retry.
+ * Self-hosted by next/font at build time: no request to a font CDN and no
+ * layout shift. This is the one build-time network dependency in the project.
+ * If Google Fonts is unreachable the build fails loudly rather than shipping a
+ * fallback-rendered site.
+ *
+ * Code uses the platform's monospace font (see --font-mono in globals.css).
+ * That is a few words per page, too few to justify a second download.
  */
-
-/** Display only. Used at 400–700 with tight negative tracking. */
-export const archivo = Archivo({
+export const inter = Inter({
   subsets: ["latin"],
   display: "swap",
-  variable: "--font-archivo",
-  weight: ["400", "500", "600", "700"],
+  variable: "--font-inter",
 });
 
-/** Body and UI. */
-export const instrument = Instrument_Sans({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-instrument",
-});
-
-/** Every label, key, number and code fragment. Tabular figures by default. */
-export const plexMono = IBM_Plex_Mono({
-  subsets: ["latin"],
-  display: "swap",
-  variable: "--font-plex-mono",
-  weight: ["400", "500", "600"],
-});
-
-export const fontVariables = `${archivo.variable} ${instrument.variable} ${plexMono.variable}`;
+export const fontVariables = inter.variable;

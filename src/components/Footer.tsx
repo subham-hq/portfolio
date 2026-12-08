@@ -1,86 +1,64 @@
 import Link from "next/link";
-import { LocalClock } from "./LocalClock";
+import { links, person } from "@/content/site";
 
-import { bio, footerNav, legalNav, links, person } from "@/content/site";
-
-const social = [
+const elsewhere = [
   { href: links.github, label: "GitHub" },
   { href: links.linkedin, label: "LinkedIn" },
   { href: links.x, label: "X" },
-  { href: links.youtube, label: "YouTube" },
-  { href: links.discord, label: "Discord" },
 ] as const;
+
+const linkClass = "transition-colors hover:text-fg";
 
 export function Footer() {
   return (
-    <footer className="no-print border-t border-rule-strong">
-      <div className="shell py-16">
-        <div className="grid gap-12 lg:grid-cols-[1.6fr_2.4fr]">
-          <div>
-            <p className="font-display text-h3 max-w-[18ch]">{bio.oneLiner}</p>
-            <p className="label mt-6">
-              {person.location} · {person.coords}
+    <footer className="no-print mt-24 sm:mt-32">
+      <div className="page">
+        <div className="flex flex-col gap-4 border-t border-rule py-8 text-sm text-faint sm:flex-row sm:justify-between sm:gap-8">
+          <div className="space-y-1">
+            <p>
+              {person.name} · {person.location}, {person.country}
             </p>
-            <p className="label mt-1 flex items-center gap-2">
-              <LocalClock />
-              <span aria-hidden="true">·</span>
-              <span>{person.utcOffset}</span>
+            <p>
+              © {new Date().getFullYear()}
+              {" · "}
+              <Link href="/privacy" className={linkClass}>
+                Privacy
+              </Link>
+              {" · "}
+              <Link href="/terms" className={linkClass}>
+                Terms
+              </Link>
+              {" · "}
+              <a
+                href={links.source}
+                target="_blank"
+                rel="noreferrer noopener"
+                className={linkClass}
+              >
+                Source
+              </a>
             </p>
-
-            <ul className="mt-8 flex flex-wrap gap-x-5 gap-y-2">
-              {social.map((item) => (
-                <li key={item.label}>
-                  <a
-                    href={item.href}
-                    target="_blank"
-                    rel="noreferrer noopener me"
-                    className="tap-area link-underline inline-block py-1 text-body text-fg-muted hover:text-fg"
-                  >
-                    {item.label}
-                  </a>
-                </li>
-              ))}
-            </ul>
           </div>
 
-          <nav aria-label="Footer" className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
-            {Object.entries(footerNav).map(([group, items]) => (
-              <div key={group}>
-                <p className="label mb-4">{group}</p>
-                <ul className="space-y-0.5">
-                  {items.map((item) => (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        className="tap-area link-underline inline-block py-1 text-body text-fg-muted hover:text-fg"
-                      >
-                        {item.label}
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </nav>
-        </div>
-
-        <div className="mt-16 flex flex-wrap items-center justify-between gap-x-8 gap-y-4 border-t border-rule pt-6">
-          <p className="label">
-            © {new Date().getFullYear()} {person.name}
-          </p>
-          <ul className="flex flex-wrap gap-x-5 gap-y-2">
-            {legalNav.map((item) => (
-              <li key={item.href}>
-                <Link
+          <ul className="flex flex-wrap gap-x-4 gap-y-1">
+            <li>
+              <Link href="/contact" className={linkClass}>
+                Contact
+              </Link>
+            </li>
+            {elsewhere.map((item) => (
+              <li key={item.label}>
+                <a
                   href={item.href}
-                  className="tap-area inline-block py-1 label hover:text-fg"
+                  target="_blank"
+                  rel="me noreferrer noopener"
+                  className={linkClass}
                 >
                   {item.label}
-                </Link>
+                </a>
               </li>
             ))}
           </ul>
-          <p className="label">Archivo · Instrument Sans · IBM Plex Mono</p>
         </div>
       </div>
     </footer>

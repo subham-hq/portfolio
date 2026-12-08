@@ -1,15 +1,26 @@
 /**
- * Timeline, credentials, and skills.
+ * Experience, education, credentials, and skills.
  *
- * `track` maps to the two-accent system in globals.css:
- *   "systems"    → --signal (teal)  — engineering
- *   "operations" → --ledger (ochre) — business
- * so a reader can see the two threads of your history without reading a word.
+ * Roles before software (`kind: "earlier"`) are kept and honestly dated, but
+ * every page renders them as a single line: they are background, not the
+ * argument.
  */
 
-import { mergedCount, mergedProjectCount, spell, upstream } from "./open-source";
+import {
+  mergedCount,
+  mergedProjectCount,
+  mergedProjectNames,
+  openCount,
+  spell,
+  upstream,
+} from "./open-source";
 
-export type Track = "systems" | "operations";
+export interface HighlightGroup {
+  heading: string;
+  /** One line for the index — what this area of the job is. */
+  gist: string;
+  points: string[];
+}
 
 export interface TimelineEntry {
   id: string;
@@ -17,25 +28,168 @@ export interface TimelineEntry {
   end: string | "present";
   title: string;
   org: string;
-  track: Track;
+  orgUrl?: string;
+  /** "work" renders in full on /experience; "earlier" renders compactly. */
+  kind: "work" | "earlier" | "education";
   location?: string;
-  /** Two to four lines. Not a job description — what you are accountable for. */
+  /** One or two sentences: what the place is and what the role covers. */
+  summary?: string;
+  /** Two to five lines. What you are accountable for, with the evidence. */
   points: string[];
+  /** The long form, grouped — only for roles with enough to group. */
+  highlights?: HighlightGroup[];
   tags?: string[];
 }
 
 export const timeline: TimelineEntry[] = [
   {
+    id: "energieleser",
+    start: "2026-10",
+    end: "present",
+    title: "Software Engineer",
+    org: "energieleser (nineti GmbH)",
+    orgUrl: "https://energieleser.de",
+    kind: "work",
+    location: "Remote · Stuttgart, Germany",
+    summary:
+      "Smart readers for electricity, gas, water and heat meters. I work across three live " +
+      "codebases — the bilingual (German/English) meter-compatibility chatbot and its admin " +
+      "site, the operations dashboard behind support and accounting, and the product " +
+      "configurator — plus deploys, production config and log analysis on AWS Lightsail.",
+    points: [
+      "Built the dashboard's read-only PayPal sync and a live Accounting page for PayPal, bank and card. The sync checks itself: every 30-day window against PayPal's own count, every closing balance against the previous one plus the net.",
+      "Connected the support inbox to the chatbot. Meters in customer emails and WhatsApp messages are checked automatically, and a reply goes out in one tap only when it is safe to; versioned checks and a one-send lock stop stale or duplicate replies.",
+      "Shipped an FAQ that answers without AI: 1,094 answers from the documentation, every quote checked by script. Wrong direct answers fell from 17 of 52 to none in an 850-message audit, and “not found” from 77% to 9%.",
+      "Retrained the water-meter photo classifier with a reed-meter class. On 194 unseen photos, accuracy rose from 74.2% to 89.7% and wrong-product Buy buttons fell from 17 to 1.",
+      "Merged 32 pull requests in the first six weeks across the compatibility chatbot and its admin site (Node.js, React, SQLite), the product configurator (React, TypeScript) and the operations dashboard.",
+    ],
+    highlights: [
+      {
+        heading: "Compatibility chatbot and admin site",
+        gist: "A retrained photo classifier, an FAQ that answers without AI, multi-meter scripts, analytics",
+        points: [
+          "Retrained the water-meter photo classifier (CNN) with a third class, so customers with reed meters are offered the right product. Labelled all 1,207 water photos in the log with two independent AI labellers and a judge, checked against admin reviews; chose settings by cross-validation; averaged each photo over four rotations, with calibrated scores. On 194 unseen photos, right answers rose from 74.2% to 89.7%, confident wrong answers fell from 32 to 4, and wrong-product Buy buttons from 17 to 1.",
+          "Shipped the new model behind a switch with the previous one as fallback. Before merge: fixed a model-export memory problem, replayed production photos through the server, smoke-tested every route, and matched answers on amd64 and arm64 in Docker.",
+          "Shipped an FAQ that answers without AI: 1,094 German and English answers from the full documentation, each quote script-checked against its page, conflicts settled by a fixed rule. An audit with 850 test messages written by agents that never saw the FAQ found 17 of 52 direct answers wrong; nine matching rules brought that to none.",
+          "Grew the knowledge base from 472 documentation pages, 64 shop pages and 575 community threads: “not found” fell from 77% to 9% on 685 test questions, and regression runs of up to 180,065 cases lost no direct answer.",
+          "Built a generator that merges per-meter Tasmota scripts into one script for two or three meters — pins, renumbered lines, formula references, unique names — tested against Tasmota's rules on all 480,636 ordered pairs and triples of the 78 published scripts. An impossible combination gets an explanation, not a failing script.",
+          "Built an Analytics page that ships the whole chat history as one compact JSON (about 240 KB gzipped) and draws every chart in the browser: clicking a chart filters the page, filters live in the URL for sharing, and every chart has a table view and CSV export.",
+          "Made photo checks fail loudly: traced failures through production logs, surfaced the real reason in the admin log, decoded damaged images tolerantly, and made the water check say it is unavailable instead of quietly answering “no”.",
+        ],
+      },
+      {
+        heading: "Support inbox automation",
+        gist: "Customer emails checked automatically; one-tap replies only when they are safe to send",
+        points: [
+          "When a customer emails or messages about a meter, a background job sends the meters and photos the dashboard's AI extracted to a new chatbot endpoint behind its own API key — without the customer's email or phone number — and feeds the checked results into the draft reply.",
+          "Replies go out in one tap only when they are safe to send unread: a confident draft, links only to company sites, no prices or discounts, every meter and photo checked. Anything else goes to a person, with the reason. Checks are versioned, so a reply written before a correction is never sent, and no conversation is answered twice.",
+          "Enabled it in production and followed up with one-reply-at-a-time sending and assignee sync with the dashboard; each new rule has a test that fails when the rule is broken.",
+        ],
+      },
+      {
+        heading: "Finance integrations",
+        gist: "A PayPal sync that checks itself, a reconciled Accounting page, card-statement import",
+        points: [
+          "Built a read-only PayPal backend that fetches every transaction, balance and dispute: new transactions every 15 minutes and three years of history in 30-day windows, amounts in cents on the Berlin booking date. Each window is compared with PayPal's own count and re-read if short, each closing balance must equal the previous one plus the net, and a window that keeps failing is listed as a gap instead of blocking the sync. 39 new tests; merged.",
+          "Matched payments to orders by transaction ID, then order number, then email, amount and date only when exactly one order fits — and served it all through an API with filters, sorting and CSV export behind a new read-only finance capability.",
+          "Built the Accounting page for PayPal, the bank account and the company card: KPIs against the previous period, money per month, the daily balance, a reconciliation against PayPal's running balance, and disputes with deadlines — in English and German, light and dark, on phones. Its figures matched independent sums over the raw records.",
+          "Added a card-statement importer for an export with no official specification: it detects the header row, separator, encoding and number formats, never adds a record twice, and can undo an upload.",
+        ],
+      },
+      {
+        heading: "Product configurator",
+        gist: "A one-click shop cart, a 37% lighter first load, and a Safari blank screen traced and fixed",
+        points: [
+          "Added a one-click Shopify cart that adds every recommended product, mapped to the shop's sets so the shop total equals the configurator's; sample carts in the live shop matched it exactly.",
+          "Fixed the embed collapsing to 0 px on the shop page, cut the first load from 114.8 to 72.2 KB gzipped by lazy-loading the explainer and self-hosting the fonts, and set up my own deploy access to ship both releases.",
+          "Traced a Safari blank screen to the browser's page translation swapping text behind React, reproduced it in Chromium with a simulated translator, and fixed it with a German/English switch — every string in one file, with tests that fail on any missing or untranslated text.",
+        ],
+      },
+    ],
+    tags: [
+      "Node.js",
+      "React",
+      "TypeScript",
+      "SQLite",
+      "Python",
+      "CNN",
+      "REST APIs",
+      "Docker",
+      "AWS Lightsail",
+      "nginx",
+      "PM2",
+    ],
+  },
+  {
+    id: "oss",
+    start: "2026-08",
+    end: "present",
+    title: "Open-source contributor",
+    org: upstream
+      .filter((p) => p.contributions.some((c) => c.state === "merged"))
+      .map((p) => p.name)
+      .join(" · "),
+    kind: "work",
+    summary:
+      `${spell(mergedCount, true)} pull requests merged into ${spell(mergedProjectCount)} widely ` +
+      `used Python projects — ${mergedProjectNames} — each reviewed by core maintainers, ` +
+      `with ${spell(openCount)} more in review.`,
+    points: [
+      "Celery: fixed chords that raised TypeError on link options and, in a chain ending in a chord, made the worker mark a successful task FAILURE. 54 new test cases, 14 on a real Redis worker; released in 5.7.0.",
+      "OpenTelemetry: closed a TLS verification bypass in the Prometheus remote-write exporter, and made instrumentation dependency checks report invalid library versions as conflicts instead of crashing — 49 of 50 instrumentations now load where 26 did.",
+      "Strawberry GraphQL: fixed ListConnection returning every item for last: 0, bypassing the page-size limit; credited as remediation developer on security advisory GHSA-6qmf-pw9w-hgj4.",
+      "Litestar: multipart part-limit violations now return 413, not 400, with regression tests and a breaking-change note.",
+    ],
+    tags: [
+      "Python",
+      "Celery",
+      "TLS",
+      "GraphQL",
+      "HTTP semantics",
+      "pytest",
+      "Code review",
+    ],
+  },
+  {
+    id: "sih",
+    start: "2026-09",
+    end: "2026-09",
+    title: "Team lead — Smart India Hackathon 2026",
+    org: "Postmark · problem statement SIH26106",
+    kind: "work",
+    points: [
+      "Selected to build email threat detection with geolocation and forensic intelligence; led six engineers across backend, security and DevOps, ML, frontend and the pitch.",
+      "Owned the backend architecture — FastAPI with async handlers, the PostgreSQL schema and data-access layer — and the test and git workflow the team shipped against.",
+    ],
+    tags: ["FastAPI", "PostgreSQL", "asyncio", "Team lead"],
+  },
+  {
+    id: "manufacturing",
+    start: "2022-09",
+    end: "2026-10",
+    title: "Managing Director",
+    org: "Manufacturing business",
+    kind: "earlier",
+    location: "Kolkata, West Bengal",
+    summary:
+      "Managing Director of a manufacturing business in Kolkata, running its operations: " +
+      "production, quality, procurement, inventory and distribution.",
+    points: [
+      "Ran operations end to end: production, quality, procurement, inventory and distribution. Replaced a manual register with digital purchase-order tracking.",
+    ],
+  },
+  {
     id: "bits",
     start: "2026-03",
     end: "2030-03",
-    title: "BSc, Computer Science",
+    title: "BSc (Hons), Computer Science",
     org: "Birla Institute of Technology and Science, Pilani",
-    track: "systems",
+    kind: "education",
+    location: "Online",
     points: [
       "CGPA 10.00 / 10.00.",
       "Concentration in computing systems and systems programming.",
-      "Coursework so far: Computing Systems (C, pointers, memory), Discrete Mathematics, Linear Algebra.",
+      "Coursework so far: Introduction to Computing Systems (C, pointers, memory), Discrete Mathematics, Linear Algebra and Optimisation.",
       "Ahead: operating systems, TCP/IP and client–server architecture, then multi-core and GPGPU programming.",
     ],
     tags: [
@@ -47,148 +201,51 @@ export const timeline: TimelineEntry[] = [
     ],
   },
   {
-    id: "backend",
-    start: "2025-06",
-    end: "present",
-    title: "Backend engineering — self-directed",
-    org: "Independent",
-    track: "systems",
-    points: [
-      "Structured path through Python internals, typing, concurrency, data structures and algorithms.",
-      "Shipped OrderFlow: multi-tenant order management with enforced tenant isolation.",
-      "Building site-auditor: concurrent crawler with bounded, rate-limited async I/O under mypy --strict.",
-      "Typed by default — Protocols at the interfaces, strict mypy across everything new.",
-    ],
-    tags: ["Python", "Flask", "FastAPI", "asyncio", "mypy", "pytest", "Git"],
-  },
-  {
-    id: "oss",
-    start: "2026-08",
-    end: "present",
-    title: "Open-source contributor — Python ecosystem",
-    org: upstream.map((p) => p.name).join(" · "),
-    track: "systems",
-    points: [
-      `${spell(mergedCount, true)} pull requests merged into ${spell(mergedProjectCount)} widely used Python projects, reviewed by core maintainers.`,
-      "OpenTelemetry: closed a silent TLS verification bypass in the Prometheus remote-write exporter, where the safe-looking setting turned certificate checks off.",
-      "Litestar: corrected HTTP semantics for multipart part-limit violations — 413 in place of 400, with regression tests and a breaking-change note.",
-      "Strawberry GraphQL: corrected PEP 681 dataclass_transform metadata so static type-checker behaviour matches runtime.",
-      "Two further fixes in review upstream on KubeEdge Ianvs, a CNCF edge-AI benchmarking framework.",
-    ],
-    tags: ["Python", "TLS", "HTTP semantics", "PEP 681", "mypy", "pytest", "Code review"],
-  },
-  {
-    id: "sih",
-    start: "2026-09",
-    end: "2026-09",
-    title: "Team lead — Smart India Hackathon 2026",
-    org: "Team Return-Path · problem statement SIH26106",
-    track: "systems",
-    points: [
-      "Led six engineers building Postmark, an email threat detection and forensic intelligence platform.",
-      "Owned the backend: FastAPI service, PostgreSQL schema and access layer.",
-      "Set the test suite and branch-and-review workflow the team shipped against.",
-    ],
-    tags: ["FastAPI", "PostgreSQL", "Async", "Team lead"],
-  },
-  {
-    id: "cs50",
-    start: "2025-06",
-    end: "2025-12",
-    title: "CS50x — Introduction to Computer Science",
-    org: "Harvard University · edX",
-    track: "systems",
-    points: [
-      "C, memory and data structures before moving to higher-level languages.",
-      "Final project: OrderFlow.",
-    ],
-    tags: ["C", "Algorithms", "SQL"],
-  },
-  {
-    id: "agam",
-    start: "2024-05",
-    end: "present",
-    title: "Managing Director",
-    org: "Agam Agrovet Private Limited",
-    track: "operations",
-    location: "West Bengal, India",
-    points: [
-      "Accountable for production, quality standards, procurement and finance at an animal feed manufacturer.",
-      "Ran the constraint side of a physical system: batch tolerances, supplier reliability, working capital.",
-      "The transferable part is the ordering — failure modes and edge cases get designed for first, not patched later.",
-    ],
-    tags: ["Operations", "Procurement", "Inventory", "Finance"],
-  },
-  {
-    id: "anandam",
-    start: "2022-09",
-    end: "present",
-    title: "Managing Director",
-    org: "Anandam Breeding Private Limited",
-    track: "operations",
-    location: "West Bengal, India",
-    points: [
-      "Operations, distribution and supply for animal health and livestock products.",
-      "Coordination across production, supply chain and distribution.",
-    ],
-    tags: ["Operations", "Supply Chain", "Distribution"],
-  },
-  {
     id: "school",
     start: "2018",
     end: "2020",
     title: "Higher Secondary, Computer Science",
     org: "Bishnupur High School",
-    track: "systems",
+    kind: "education",
     points: ["First contact with programming."],
   },
 ];
 
-/* ─────────────────────────────────────────────────────────────── roadmap ── */
+export const workHistory = timeline.filter((e) => e.kind === "work");
+export const earlierHistory = timeline.filter((e) => e.kind === "earlier");
+export const educationHistory = timeline.filter((e) => e.kind === "education");
+export const currentRole = timeline.find((e) => e.id === "energieleser")!;
 
-export interface RoadmapStage {
-  phase: string;
-  title: string;
-  state: "done" | "current" | "next";
-  detail: string;
-}
-
-/** Move a stage to "done" only when there is a repository to point at. */
-export const roadmap: RoadmapStage[] = [
+/**
+ * Before-and-after numbers from the current role, for the index. Each one is a
+ * measured change on a fixed test set, not an estimate.
+ */
+export const impact = [
   {
-    phase: "01",
-    title: "Fundamentals",
-    state: "done",
-    detail:
-      "C, memory, data structures, algorithms. CS50x, then continued in C on my own.",
+    before: "74.2%",
+    after: "89.7%",
+    label: "photo classifier accuracy",
+    detail: "194 unseen water-meter photos, after retraining with a reed-meter class",
   },
   {
-    phase: "02",
-    title: "Backend in depth",
-    state: "current",
-    detail:
-      "APIs, data modelling, authentication, and typed service code. One stack understood " +
-      "properly rather than five sampled.",
+    before: "17",
+    after: "1",
+    label: "wrong-product Buy buttons",
+    detail: "on the same 194 photos — the number customers actually see",
   },
   {
-    phase: "03",
-    title: "Systems and concurrency",
-    state: "current",
-    detail:
-      "asyncio in anger: bounded concurrency, rate limiting, retries with jitter and " +
-      "timeouts, behind Protocol-defined interfaces. Shipping in site-auditor and in " +
-      "the FastAPI service behind Postmark.",
+    before: "77%",
+    after: "9%",
+    label: "questions answered “not found”",
+    detail: "685 test questions, after growing the knowledge base",
   },
   {
-    phase: "04",
-    title: "ML systems",
-    state: "next",
-    detail:
-      "Serving, evaluation, data pipelines and the infrastructure models actually run on — " +
-      "the backend problem, with a harder correctness story. Started from the " +
-      "infrastructure side: upstream work on a CNCF edge-AI benchmarking framework.",
+    before: "17 of 52",
+    after: "0",
+    label: "wrong direct FAQ answers",
+    detail: "850-message audit written by agents that never saw the FAQ",
   },
-];
+] as const;
 
 /* ────────────────────────────────────────────────────── academic record ── */
 
@@ -201,7 +258,7 @@ export const academicRecord = {
   programme: "BSc (Hons) Computer Science",
   institution: "Birla Institute of Technology and Science, Pilani",
   mode: "Digital Learning Division · online",
-  span: "Mar 2026 — Mar 2030",
+  span: "Mar 2026 – Mar 2030",
   gpa: "10.00 / 10.00",
   gpaScope: "CGPA",
   gradeSheet:
@@ -212,81 +269,6 @@ export const academicRecord = {
     "Linear Algebra & Optimisation",
   ],
 } as const;
-
-/* ────────────────────────────────────────────────────── ai trajectory ──── */
-
-/**
- * Evidence for the AI direction, and nothing that is not evidence.
- *
- * The temptation on a page like this is to list what you intend to learn and
- * let the reader mistake it for what you have done. `state` exists to make
- * that impossible: "shipped" means there is something to open, "active" means
- * it is underway and unfinished, "planned" means it has not started. A
- * reviewer who can see the difference at a glance trusts the whole page more,
- * not less.
- */
-export interface AiMilestone {
-  title: string;
-  org: string;
-  state: "shipped" | "active" | "planned";
-  detail: string;
-  href?: string;
-}
-
-export const aiTrajectory: AiMilestone[] = [
-  {
-    title: "KubeEdge Ianvs — upstream fixes",
-    org: "CNCF · distributed synergy AI benchmarking",
-    state: "active",
-    detail:
-      "Two fixes in review on the framework CNCF uses to benchmark edge–cloud " +
-      "collaborative learning: a dataset-config parser that silently swallowed " +
-      "unknown keys, and an error message that named a filename the loader does " +
-      "not look for. Both are infrastructure defects rather than model work — " +
-      "which is the layer of AI systems I am aiming at.",
-    href: "/open-source",
-  },
-  {
-    title: "Postmark — the service layer around a classifier",
-    org: "Smart India Hackathon 2026 · team lead",
-    state: "shipped",
-    detail:
-      "Owned the backend for an ML-backed email threat detection platform: async " +
-      "FastAPI request handling, the PostgreSQL schema holding the evidence behind " +
-      "each verdict, and the boundary between the API and the model. The model was " +
-      "not mine. Everything it needed in order to be useful was.",
-    href: "/projects/postmark",
-  },
-  {
-    title: "site-auditor — concurrency under real limits",
-    org: "Self-directed",
-    state: "active",
-    detail:
-      "Bounded concurrency, rate limiting, retries with jitter and Protocol-defined " +
-      "interfaces. Inference serving and data pipelines are the same problem with " +
-      "more expensive units of work, so this is the prerequisite rather than a " +
-      "detour.",
-    href: "/projects/site-auditor",
-  },
-  {
-    title: "CS50 AI with Python",
-    org: "Harvard University · edX",
-    state: "active",
-    detail:
-      "Search, knowledge representation, optimisation, learning and neural " +
-      "networks. In progress — listed here as in progress, not as a credential.",
-  },
-  {
-    title: "Karpathy's neural networks series, then Stanford CS336",
-    org: "Planned · after the backend track",
-    state: "planned",
-    detail:
-      "Building a language model from scratch, then the systems course on how one " +
-      "is actually trained and served. Deliberately sequenced after backend " +
-      "employability rather than in parallel with it: two half-finished tracks " +
-      "are worth less than one finished one.",
-  },
-];
 
 /* ───────────────────────────────────────────────────────── credentials ──── */
 
@@ -362,6 +344,40 @@ export const credentials: Credential[] = [
   },
 ];
 
+/** Recognition that is not coursework. Each one links to where it can be checked. */
+export interface Recognition {
+  title: string;
+  by: string;
+  /** A short reference a reader can search for: an advisory ID, a problem statement. */
+  ref?: string;
+  date: string;
+  detail: string;
+  url?: string;
+}
+
+export const recognition: Recognition[] = [
+  {
+    title: "Security advisory credit",
+    by: "Strawberry GraphQL",
+    ref: "GHSA-6qmf-pw9w-hgj4",
+    date: "2026-12",
+    detail:
+      "Credited as remediation developer for the last: 0 fix — a page-size limit bypass in " +
+      "relay ListConnection (Low, CVSS 3.7), released in 0.343.1.",
+    url: "https://github.com/strawberry-graphql/strawberry/security/advisories/GHSA-6qmf-pw9w-hgj4",
+  },
+  {
+    title: "Smart India Hackathon 2026 — team selected",
+    by: "Postmark · team lead",
+    ref: "SIH26106",
+    date: "2026-09",
+    detail:
+      "Selected as team lead of six to build email threat detection with geolocation and " +
+      "forensic intelligence.",
+    url: "/projects/postmark",
+  },
+];
+
 /* ────────────────────────────────────────────────────────────── skills ──── */
 
 export type Depth = "working" | "proficient" | "core";
@@ -387,39 +403,63 @@ export const skills: SkillGroup[] = [
     items: [
       { name: "Python", depth: "core" },
       { name: "SQL", depth: "proficient" },
+      { name: "TypeScript", depth: "proficient" },
+      { name: "JavaScript", depth: "proficient" },
       { name: "C", depth: "proficient" },
-      { name: "TypeScript", depth: "working" },
       { name: "HTML / CSS", depth: "working" },
     ],
   },
   {
     group: "Backend",
-    note: "Where most of my time goes.",
+    note: "Where most of my time goes — in production and upstream.",
     items: [
       { name: "REST API design", depth: "core" },
       { name: "HTTP semantics", depth: "core" },
       { name: "Flask", depth: "core" },
       { name: "FastAPI", depth: "proficient" },
+      { name: "Node.js", depth: "proficient" },
       { name: "PostgreSQL", depth: "proficient" },
-      { name: "SQLite / relational design", depth: "proficient" },
-      { name: "Data modelling", depth: "proficient" },
+      { name: "SQLite", depth: "proficient" },
+      { name: "SQLAlchemy 2 & Alembic", depth: "proficient" },
+      { name: "Data modelling & indexing", depth: "proficient" },
+      { name: "Row locking & idempotency", depth: "proficient" },
       { name: "Multi-tenant architecture", depth: "proficient" },
-      { name: "Session authentication & RBAC", depth: "proficient" },
-      { name: "Password hashing & CSRF protection", depth: "proficient" },
+      { name: "Session auth, RBAC & CSRF", depth: "proficient" },
+      { name: "Background jobs & webhooks", depth: "proficient" },
+      { name: "Payment APIs & reconciliation", depth: "proficient" },
+      { name: "Service-to-service API keys", depth: "proficient" },
+      { name: "CSV import & export", depth: "proficient" },
+      { name: "ASGI / WSGI & gunicorn", depth: "working" },
       { name: "Jinja2", depth: "working" },
     ],
   },
   {
     group: "Async & concurrency",
-    note: "Built into site-auditor and the service layer behind Postmark.",
+    note: "site-auditor, Celery upstream, and production jobs.",
     items: [
       { name: "asyncio", depth: "proficient" },
       { name: "httpx", depth: "proficient" },
-      { name: "Bounded concurrency", depth: "proficient" },
+      { name: "Celery — chains, groups, chords", depth: "proficient" },
+      { name: "Bounded concurrency & worker pools", depth: "proficient" },
       { name: "Retries, backoff & jitter", depth: "proficient" },
-      { name: "Timeouts", depth: "proficient" },
+      { name: "Timeouts & cancellation", depth: "proficient" },
       { name: "Per-host rate limiting", depth: "proficient" },
+      { name: "Redis-backed integration tests", depth: "working" },
       { name: "robots.txt compliance", depth: "working" },
+    ],
+  },
+  {
+    group: "Machine learning",
+    note: "Applied in production, with the evaluation to back it.",
+    items: [
+      { name: "Held-out evaluation & audit sets", depth: "proficient" },
+      { name: "Safe rollout with model fallback", depth: "proficient" },
+      { name: "Human-in-the-loop safeguards", depth: "proficient" },
+      { name: "CNN image classification", depth: "working" },
+      { name: "Cross-validation & calibration", depth: "working" },
+      { name: "Test-time augmentation", depth: "working" },
+      { name: "LLM-assisted labelling", depth: "working" },
+      { name: "Vision API integration", depth: "working" },
     ],
   },
   {
@@ -428,13 +468,48 @@ export const skills: SkillGroup[] = [
     items: [
       { name: "mypy --strict", depth: "core" },
       { name: "Protocols & structural typing", depth: "core" },
-      { name: "Generics", depth: "proficient" },
-      { name: "Dataclasses", depth: "proficient" },
+      { name: "pytest & regression testing", depth: "core" },
+      { name: "Generics & dataclasses", depth: "proficient" },
       { name: "Decorators, generators & context managers", depth: "proficient" },
-      { name: "pytest & regression testing", depth: "proficient" },
+      { name: "Mutation & log-replay testing", depth: "proficient" },
+      { name: "Coverage gates & CI", depth: "proficient" },
       { name: "ruff / ESLint", depth: "proficient" },
-      { name: "Pre-commit hooks & CI", depth: "proficient" },
       { name: "Code review", depth: "proficient" },
+      { name: "Vitest", depth: "working" },
+      { name: "Automated browser testing", depth: "working" },
+    ],
+  },
+  {
+    group: "Infrastructure",
+    note: "Enough to ship and operate what I build, without claiming to be an SRE.",
+    items: [
+      { name: "Git / GitHub", depth: "proficient" },
+      { name: "GitHub Actions", depth: "proficient" },
+      { name: "Linux & Bash", depth: "proficient" },
+      { name: "Cloudflare Pages, Workers & DNS", depth: "proficient" },
+      { name: "Docker", depth: "working" },
+      { name: "AWS Lightsail", depth: "working" },
+      { name: "nginx & PM2", depth: "working" },
+      { name: "SSH deploys", depth: "working" },
+      { name: "Render (IaC Blueprints)", depth: "working" },
+      { name: "Resend, DKIM & SPF", depth: "working" },
+      { name: "uv", depth: "working" },
+    ],
+  },
+  {
+    group: "Web & frontend",
+    note: "React and TypeScript in production — enough to own a feature end to end.",
+    items: [
+      { name: "React", depth: "proficient" },
+      { name: "Content-Security-Policy", depth: "proficient" },
+      { name: "i18n", depth: "proficient" },
+      { name: "Next.js", depth: "working" },
+      { name: "Vite", depth: "working" },
+      { name: "Tailwind CSS", depth: "working" },
+      { name: "Framer Motion", depth: "working" },
+      { name: "Zod", depth: "working" },
+      { name: "GraphQL", depth: "working" },
+      { name: "Shopify", depth: "working" },
     ],
   },
   {
@@ -448,22 +523,6 @@ export const skills: SkillGroup[] = [
       { name: "Linear algebra", depth: "working" },
       { name: "Operating systems", depth: "working" },
       { name: "TCP/IP & client–server", depth: "working" },
-    ],
-  },
-  {
-    group: "Infrastructure & web",
-    note: "Enough to ship and operate what I build, without claiming to be an SRE.",
-    items: [
-      { name: "Git / GitHub", depth: "proficient" },
-      { name: "GitHub Actions", depth: "proficient" },
-      { name: "Linux & Bash", depth: "proficient" },
-      { name: "Cloudflare Pages / Workers", depth: "proficient" },
-      { name: "Content-Security-Policy", depth: "proficient" },
-      { name: "uv", depth: "working" },
-      { name: "GraphQL", depth: "working" },
-      { name: "Next.js & React", depth: "working" },
-      { name: "Tailwind CSS", depth: "working" },
-      { name: "Zod", depth: "working" },
     ],
   },
 ];

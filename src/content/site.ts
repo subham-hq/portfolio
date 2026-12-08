@@ -1,17 +1,12 @@
 /**
  * Single source of truth for identity and copy.
  *
- * Every visitor-facing string on the site is in this file or its two siblings
- * (projects.ts, records.ts). Nothing is hard-coded into a component, so
- * updating the site never means editing JSX.
+ * Every visitor-facing string on the site is in this file or its siblings
+ * (records.ts, projects.ts, open-source.ts). Nothing is hard-coded into a
+ * component, so updating the site never means editing JSX.
  */
 
-import {
-  mergedCount,
-  mergedProjectCount,
-  mergedProjectNames,
-  spell,
-} from "./open-source";
+import { mergedCount, mergedProjectNames, spell } from "./open-source";
 
 export const SITE_URL =
   process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ??
@@ -21,10 +16,20 @@ export const person = {
   name: "Subham Bhattacharya",
   shortName: "Subham",
   role: "Backend Engineer",
-  target: "AI/ML Systems",
-  location: "Kolkata, West Bengal",
-  coords: "22.5726° N · 88.3639° E",
-  timezone: "Asia/Kolkata",
+  /** The job, as it reads on the résumé. */
+  position: "Software Engineer",
+  company: "energieleser",
+  companyLegal: "nineti GmbH",
+  companyUrl: "https://energieleser.de",
+  /**
+   * City-level on purpose. A street address on a public page is a privacy
+   * problem and tells a reader nothing a city does not — the résumé uses the
+   * same form.
+   */
+  location: "Mohali, Punjab",
+  locality: "Mohali",
+  region: "Punjab",
+  country: "India",
   utcOffset: "UTC+05:30",
   email: "hello@subhambhattacharya.com",
 } as const;
@@ -34,25 +39,16 @@ export const links = {
   linkedin: "https://www.linkedin.com/in/subham-bh/",
   x: "https://x.com/subhamhq",
   youtube: "https://www.youtube.com/@subham.bhattacharya",
-  discord: "https://discord.com/users/1457056899773235200",
   email: `mailto:${person.email}`,
   resume: "/subham-bhattacharya-resume.pdf",
   cal: "https://cal.com/subhambhattacharya/intro",
+  /** This site's own repository. */
+  source: "https://github.com/subham-hq/portfolio",
 } as const;
 
 /**
- * Addresses published on specific pages. Everything else in the site renders
+ * Addresses published on specific pages. Everything else renders
  * `person.email`, so that is the one to change if the general address moves.
- *
- * Three published, not five. `support@` and `careers@` stay unadvertised: the
- * first implies a product with users who need help, and the second is the
- * address a company uses to *receive* applications — publishing it on your own
- * site makes a recruiter stop and work out whether you are the one hiring.
- * Their Cloudflare routes can stay active so nothing addressed there bounces.
- *
- * `privacy@` and `legal@` are worth publishing on their own pages: both are
- * real conventions, a GDPR-aware reader looks for the first by name, and
- * keeping those two out of general mail is genuinely useful when one arrives.
  */
 export const emails = {
   /** Privacy page only — data access and deletion requests. */
@@ -63,242 +59,157 @@ export const emails = {
 
 export const githubUser = "subham-hq";
 
+/**
+ * The résumé PDF in /public. To update it, replace the file (same name, so
+ * every link already shared keeps working), regenerate the preview image, and
+ * bump `updated`. The file size shown on /resume is read at build time.
+ */
+export const resume = {
+  href: links.resume,
+  /** What a download is saved as — a recruiter's Downloads folder is full of
+   *  files called resume.pdf. */
+  filename: "Subham_Bhattacharya_Resume.pdf",
+  /** Page one, rendered to an image: a PDF cannot be framed under this CSP,
+   *  and mobile browsers render framed PDFs poorly anyway. */
+  preview: "/resume-preview.webp",
+  previewWidth: 960,
+  previewHeight: 1358,
+  updated: "2026-12",
+  pages: 1,
+  format: "A4",
+} as const;
+
 /* ──────────────────────────────────────────────────────────────────── bio ── */
 
 export const bio = {
+  /** The one sentence at the top of the home page. */
   headline: "I build backend systems that stay correct as they grow.",
 
   lede:
-    "I'm Subham Bhattacharya — a backend engineer working in Python and a Computer " +
-    "Science student at BITS Pilani. I work on APIs, data models and the service " +
-    "logic that decides what a system is permitted to do: the parts that have to " +
-    "hold when something goes wrong.",
-
-  oneLiner: "Backend engineer working in Python, building toward AI/ML systems.",
+    "Software Engineer at energieleser (nineti GmbH), working remotely from Mohali, " +
+    "India, with the team in Stuttgart. I work mostly in Python, on the parts that have " +
+    "to hold when something goes wrong: APIs, data models, background jobs, payment " +
+    `integrations, and the checks that prove them. Upstream, my fixes are merged in ` +
+    `${mergedProjectNames}.`,
 
   short:
-    "Subham Bhattacharya is a backend engineer working in Python and a Computer " +
-    "Science student at BITS Pilani. He came to software from manufacturing " +
-    "operations, and builds APIs, data models and service logic designed to stay " +
-    "correct as systems grow.",
-
-  elevator:
-    "I build backend software in Python — APIs, data models, authentication, the " +
-    "service logic that has to hold as a system grows. I came to engineering from " +
-    "operations: four years running production, procurement and finance at a feed " +
-    "manufacturer in West Bengal. That work taught me to think in systems, " +
-    "constraints and failure modes before I could write one line of production " +
-    "code. I'm formalising the fundamentals through a CS degree at BITS Pilani, and " +
-    "I'm building toward AI/ML systems — because that work runs on exactly the kind " +
-    "of reliable infrastructure I'm focused on now.",
+    "Subham Bhattacharya is a backend engineer working in Python and a Software Engineer " +
+    "at energieleser (nineti GmbH), where he builds the meter-compatibility chatbot, the " +
+    "operations dashboard's finance integrations and the product configurator. His fixes " +
+    `are merged in ${mergedProjectNames}, and he studies Computer Science at BITS Pilani.`,
 
   long: [
-    "I'm Subham Bhattacharya, a backend engineer working mainly in Python and a " +
-      "Computer Science student at BITS Pilani. The parts of a system I care about " +
-      "are the ones that have to stay correct under pressure — APIs, data models, " +
-      "authentication, and the service logic that decides what a system is " +
-      "permitted to do.",
-    "Most of what I write is service and pipeline code: Protocols at the " +
-      "interfaces, generics for what moves through them, strict mypy across all of " +
-      "it, nothing computed until something asks for it. I would rather understand " +
-      "one stack deeply enough to defend every trade-off out loud than collect " +
-      "frameworks I have touched once.",
-    "I design for the failure case before the happy path. That habit came from " +
-      "four years running a manufacturing operation — production, quality, " +
-      "procurement, finance — where a tolerance drifting means a batch is scrap and " +
-      "a supplier slipping means a line stops. Physical systems teach you quickly " +
-      "that a process which fails loudly is cheap and one that fails quietly is " +
-      "expensive. The ordering carried straight into how I write software.",
-    "Graph search and C take up much of the rest of my time, and both changed how " +
-      "I design in Python — one for how I reason about structure, the other for " +
-      "what an operation actually costs. The degree formalises this, with a " +
-      "concentration in computing systems and systems programming.",
-    "Longer term I'm building toward AI/ML systems. Serving, data pipelines, " +
-      "evaluation and behaviour under load are infrastructure problems with a " +
-      "harder correctness story — which is exactly the kind of work I want to be " +
-      "doing, and exactly why the foundation matters.",
-    "Everything on my GitHub is meant to be read: clean repositories, honest " +
-      "documentation, and projects I can stand behind in a technical conversation.",
+    "I'm Subham Bhattacharya, a backend engineer working mainly in Python, and a Software " +
+      "Engineer at energieleser (nineti GmbH), which makes smart readers for electricity, " +
+      "gas, water and heat meters. I work remotely with the Stuttgart team from Mohali, " +
+      "across three live codebases: the bilingual chatbot that tells a customer which " +
+      "product reads their meter, the operations dashboard behind support and accounting, " +
+      "and the product configurator in the shop.",
+    "The work I like best is the kind where being almost right is expensive. A finance " +
+      "sync that drops one record in a thousand looks fine until the books do not close, " +
+      "so the PayPal sync I built checks itself: every 30-day window against PayPal's own " +
+      "count, every closing balance against the previous one plus the net. A support reply " +
+      "that goes out without anyone reading it has to be safe by construction, so it only " +
+      "goes out when every meter and photo in it has been checked.",
+    "I measure before and after. When I retrained the water-meter photo classifier, the " +
+      "number that mattered was not accuracy alone but how often the chat would show a " +
+      "customer a Buy button for the wrong product: 17 times in 194 unseen photos before, " +
+      "once after. Matching changes are replayed against logged customer questions before " +
+      "they merge, so I know which answers moved and why.",
+    "Open source is where I learned to work inside code I did not write, to someone " +
+      "else's standard. My merged fixes include a Celery chord bug that marked successful " +
+      "tasks as failed, a TLS option in OpenTelemetry's Prometheus exporter whose " +
+      "safe-looking value turned certificate checks off, and a Strawberry GraphQL " +
+      "pagination bug that bypassed the page-size limit — published as a security " +
+      "advisory with a remediation credit.",
+    "Alongside the job I study Computer Science at BITS Pilani, concentrating on " +
+      "computing systems: C, memory, operating systems and networks. The fundamentals keep " +
+      "paying off in Python — knowing what an operation costs, and what the runtime is " +
+      "doing underneath, is most of what separates a quick fix from a correct one.",
+    "Before software, I was Managing Director of a manufacturing business in Kolkata, " +
+      "where I ran operations: production, quality, procurement, inventory and distribution.",
   ],
 
   /* Written for crawlers and link previews rather than for a reader, so they
-     lead with the hardest verifiable fact — merged upstream work — instead of
-     with narrative. */
+     lead with the hardest verifiable facts — the job and merged upstream work. */
   metaDescription:
-    "Subham Bhattacharya — backend engineer working in Python. Merged contributions " +
-    `to ${mergedProjectNames}. CS at BITS Pilani. Building toward AI/ML systems.`,
+    "Subham Bhattacharya — backend engineer working in Python, Software Engineer at " +
+    `energieleser (nineti GmbH). Merged contributions to ${mergedProjectNames}. ` +
+    "Computer Science at BITS Pilani.",
 
   ogDescription:
-    `Backend engineer working in Python. ${spell(mergedCount, true)} merged pull requests in widely used ` +
-    "Python projects, multi-tenant architecture, FastAPI and asyncio under strict " +
-    "typing. Studying Computer Science at BITS Pilani.",
+    "Backend engineer working in Python. Software Engineer at energieleser, with " +
+    `${spell(mergedCount)} merged pull requests in ${mergedProjectNames}.`,
 } as const;
 
-/* ─────────────────────────────────────────────────────────── hero figures ── */
-
-/**
- * Every figure here is checkable. A portfolio statistic that cannot be verified
- * is worse than no statistic — it invites the reviewer to discount the rest.
- */
-export const figures = [
-  {
-    /* Derived, so it cannot drift out of step with the contributions page.
-       This replaced a certificate count: three pull requests a maintainer
-       chose to merge carry more weight with an engineer than six
-       certificates, and the certificates are one click away regardless. */
-    value: String(mergedCount).padStart(2, "0"),
-    unit: "merged",
-    label: `pull requests accepted upstream across ${mergedProjectCount} Python projects`,
-  },
-  {
-    value: "10",
-    unit: "/ 10 GPA",
-    label: "BSc Computer Science, BITS Pilani — semester one",
-  },
-  { value: "04", unit: "yrs", label: "owning production, procurement and finance" },
-] as const;
-
-/** Scrolling marquee under the hero. Disciplines, not buzzwords. */
-export const disciplines = [
-  "Python",
-  "REST API design",
-  "FastAPI",
-  "Data modelling",
-  "PostgreSQL",
-  "Authentication",
-  "Multi-tenant architecture",
-  "asyncio",
-  "Bounded concurrency",
-  "SQL",
-  "Type-driven design",
-  "Open source",
-  "C",
-  "Graph search",
-  "Operating systems",
-  "TCP/IP",
-  "Backend engineering",
-  "Building toward AI/ML systems",
-] as const;
-
-/* ─────────────────────────────────────────────────────────────── vitals ──── */
-
-export const vitals = [
-  {
-    key: "Currently",
-    value: "Backend engineer",
-    detail: "Python · Flask · FastAPI · PostgreSQL · async service code",
-  },
-  {
-    key: "Studying",
-    value: "BSc Computer Science",
-    detail: "BITS Pilani · computing systems track · 10.00 GPA",
-  },
-  {
-    key: "Based in",
-    value: person.location,
-    detail: `${person.coords} · ${person.utcOffset}`,
-  },
-  {
-    key: "Open to",
-    value: "Backend / platform roles",
-    detail: "Remote or relocation · replying within a day",
-  },
-] as const;
-
-/** The "Now" block. A stale entry here is worse than an empty one — it tells a
- *  reader the site was abandoned. Review it monthly. */
-export const now = {
-  updated: "2026-09",
-  entries: [
+/** How I work — the three principles on /about. */
+export const approach = {
+  heading: "Almost right is the expensive kind of wrong.",
+  items: [
     {
-      key: "Building",
-      label: "site-auditor",
-      detail: "Concurrent crawler — bounded async I/O under mypy --strict",
+      title: "Failure modes before features",
+      body:
+        "I map what breaks a system, what happens when it does, and whether it breaks " +
+        "loudly, before I write the happy path. The expensive failure is the quiet one — " +
+        "a sync that drops one record in a thousand looks fine until the books do not close.",
     },
     {
-      key: "Contributing",
-      label: "KubeEdge Ianvs",
-      detail: "CNCF edge-AI benchmarking · two fixes in review",
+      title: "Measured, before and after",
+      body:
+        "Changes to matching, data or a model are replayed against logged production " +
+        "inputs before they merge, with the numbers in the pull request. The review can " +
+        "then be about the decision rather than about whether it works.",
+    },
+    {
+      title: "Written to be read",
+      body:
+        "Every system has a second reader, usually a later version of me. Small pull " +
+        "requests, tests that fail when a rule breaks, and honest documentation are part " +
+        "of the engineering, not paperwork filed after it.",
+    },
+  ],
+} as const;
+
+/** The "Now" list on /about. A stale entry here is worse than an empty one —
+ *  it tells a reader the site was abandoned. Review it monthly. */
+export const now = {
+  updated: "2026-12",
+  entries: [
+    {
+      key: "At work",
+      label: "Finance integrations",
+      detail: "PayPal sync, card import and one reconciled Accounting page",
+    },
+    {
+      key: "Last merged",
+      label: "Strawberry GraphQL #4646",
+      detail: "Relay page-size bypass · advisory GHSA-6qmf-pw9w-hgj4",
+    },
+    {
+      key: "In review",
+      label: "Celery · SQLAlchemy · Litestar",
+      detail: "Nested-chord errbacks · TextualSelect mappings · mock repositories",
+    },
+    {
+      key: "Studying",
+      label: "pg-lab",
+      detail: "PostgreSQL 18 — MVCC, isolation levels, EXPLAIN ANALYZE",
     },
     {
       key: "Learning",
       label: "CS50 AI with Python",
       detail: "Search, optimisation, learning — in progress",
     },
-    {
-      key: "Reading",
-      label: "Designing Data-Intensive Applications",
-      detail: "Martin Kleppmann",
-    },
-    {
-      key: "Last shipped",
-      label: "Postmark",
-      detail: "Email threat detection · team lead, backend owner · SIH 2026",
-    },
   ],
 } as const;
-
-/* ───────────────────────────────────────────────────────── section index ─── */
-
-/** Drives the numbered rail on the index page. Order carries meaning here: it
- *  is the sequence a reader should meet the material in. */
-export const sections = [
-  { id: "intro", num: "00", label: "Intro" },
-  { id: "vitals", num: "01", label: "Vitals" },
-  { id: "approach", num: "02", label: "Approach" },
-  { id: "work", num: "03", label: "Work" },
-  { id: "trajectory", num: "04", label: "Trajectory" },
-  { id: "stack", num: "05", label: "Stack" },
-  { id: "credentials", num: "06", label: "Credentials" },
-  { id: "repositories", num: "07", label: "Repositories" },
-  { id: "questions", num: "08", label: "Questions" },
-  { id: "references", num: "09", label: "References" },
-  { id: "contact", num: "10", label: "Contact" },
-] as const;
 
 /* ──────────────────────────────────────────────────────────────────── nav ── */
 
+/** The header. The résumé has its own button beside these, and Contact sits
+ *  in the footer and at the end of the home page. */
 export const nav = [
-  { href: "/", label: "Index" },
-  { href: "/projects", label: "Projects" },
-  { href: "/about", label: "About" },
   { href: "/experience", label: "Experience" },
-  { href: "/tech-stack", label: "Stack" },
-  { href: "/resume", label: "Résumé" },
-  { href: "/contact", label: "Contact" },
-] as const;
-
-/** Secondary pages live in the footer so the header stays scannable. */
-export const footerNav = {
-  Work: [
-    { href: "/projects", label: "Projects" },
-    { href: "/open-source", label: "Open source" },
-    { href: "/github", label: "GitHub stats" },
-  ],
-  Background: [
-    { href: "/about", label: "About" },
-    { href: "/experience", label: "Experience" },
-    { href: "/education", label: "Education" },
-    { href: "/timeline", label: "Timeline" },
-    { href: "/ai-journey", label: "AI journey" },
-  ],
-  Detail: [
-    /* There is no /skills route, and there should not be: /tech-stack already
-       carries the declared-depth table. A footer entry pointing at a 404 was
-       shipping on every page of the site. */
-    { href: "/tech-stack", label: "Tech stack" },
-    { href: "/certifications", label: "Certifications" },
-    { href: "/resume", label: "Résumé" },
-  ],
-  Writing: [
-    { href: "/blog", label: "Blog" },
-    { href: "/writing", label: "Notes" },
-    { href: "/rss.xml", label: "RSS" },
-  ],
-} as const;
-
-export const legalNav = [
-  { href: "/privacy", label: "Privacy" },
-  { href: "/terms", label: "Terms" },
-  { href: "/sitemap.xml", label: "Sitemap" },
+  { href: "/projects", label: "Projects" },
+  { href: "/open-source", label: "Open source" },
+  { href: "/about", label: "About" },
 ] as const;

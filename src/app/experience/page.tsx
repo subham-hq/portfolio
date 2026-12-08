@@ -1,110 +1,188 @@
 import type { Metadata } from "next";
-import { FadeIn } from "@/components/motion";
-
-import { PageHeader, Section, Tag, TrackDot } from "@/components/primitives";
-import { roadmap, timeline } from "@/content/records";
+import Link from "next/link";
+import {
+  DashList,
+  ExternalLink,
+  Meta,
+  MoreLink,
+  PageHeader,
+  Row,
+  Section,
+} from "@/components/primitives";
+import { mergedProjectNames } from "@/content/open-source";
+import { currentRole, earlierHistory, impact, workHistory } from "@/content/records";
+import { person } from "@/content/site";
 import { durationLabel, formatRange } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Experience",
   description:
-    "Timeline of Subham Bhattacharya — engineering study, backend projects, and four " +
-    "years running manufacturing operations in West Bengal.",
+    `${person.name} — ${person.position} at ${person.company} (${person.companyLegal}), ` +
+    "building the meter-compatibility chatbot, finance integrations and product " +
+    `configurator; open-source fixes merged in ${mergedProjectNames}.`,
   alternates: { canonical: "/experience" },
 };
 
+const capitalise = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
+
 export default function ExperiencePage() {
+  const oss = workHistory.find((e) => e.id === "oss");
+  const hackathon = workHistory.find((e) => e.id === "sih");
+
   return (
-    <div className="shell">
+    <div className="page">
       <PageHeader
-        eyebrow="Experience"
-        title="Two tracks, one direction."
+        title="Experience"
         lede={
-          "Engineering study and the manufacturing business ran in parallel rather than " +
-          "in sequence — teal marks the engineering track, ochre the operational one. " +
-          "The engineering track is where the next decade goes."
+          `${person.position} at ${person.company} since October 2026, across three live ` +
+          "codebases. Alongside it, open source and a hackathon team I led. Every number " +
+          "below was measured on a fixed test set, not estimated."
         }
       />
 
-      <div className="flex flex-wrap gap-6 border-b border-rule pb-6">
-        <span className="label flex items-center gap-2">
-          <span aria-hidden="true" className="size-1.5 rounded-full bg-signal" /> Systems
-        </span>
-        <span className="label flex items-center gap-2">
-          <span aria-hidden="true" className="size-1.5 rounded-full bg-ledger" />{" "}
-          Operations
-        </span>
-      </div>
+      {/* ── Current role ──────────────────────────────────────────────────── */}
+      <Section
+        title={`${person.company} (${person.companyLegal})`}
+        action={
+          <span className="text-sm text-faint">
+            {durationLabel(currentRole.start, currentRole.end)}
+          </span>
+        }
+      >
+        <div className="space-y-10">
+          <Row aside={formatRange(currentRole.start, currentRole.end)}>
+            <h3 className="font-medium">
+              {currentRole.title},{" "}
+              <ExternalLink href={person.companyUrl} className="link">
+                {person.company}
+              </ExternalLink>
+            </h3>
+            <Meta items={[currentRole.location]} />
+            <p className="mt-3 text-[0.9375rem] leading-relaxed text-muted">
+              {currentRole.summary}
+            </p>
+            <Meta className="mt-2" items={currentRole.tags ?? []} />
+          </Row>
 
-      <Section title="Timeline">
-        <ol className="border-b border-rule">
-          {timeline.map((entry, i) => (
-            <li key={entry.id}>
-              <FadeIn delay={(i * 55) / 1000}>
-                <article className="grid gap-4 border-t border-rule py-8 md:grid-cols-[minmax(9rem,14vw)_1fr] md:gap-12">
-                  <div>
-                    <p className="label">{formatRange(entry.start, entry.end)}</p>
-                    <p className="label mt-1 !text-fg-faint">
-                      {durationLabel(entry.start, entry.end)}
-                    </p>
-                  </div>
-                  <div className="flex min-w-0 gap-4">
-                    <TrackDot track={entry.track} />
-                    <div className="min-w-0">
-                      <h3 className="font-display text-h3">{entry.title}</h3>
-                      <p className="mono mt-1 text-label text-fg-muted">
-                        {entry.org}
-                        {entry.location ? ` · ${entry.location}` : ""}
-                      </p>
-                      <ul className="prose-measure mt-4 space-y-2">
-                        {entry.points.map((point) => (
-                          <li key={point} className="text-body text-fg-muted">
-                            {point}
-                          </li>
-                        ))}
-                      </ul>
-                      {entry.tags?.length ? (
-                        <div className="mt-5 flex flex-wrap gap-2">
-                          {entry.tags.map((t) => (
-                            <Tag key={t}>{t}</Tag>
-                          ))}
-                        </div>
-                      ) : null}
-                    </div>
-                  </div>
-                </article>
-              </FadeIn>
-            </li>
+          <Row aside="Results">
+            <table className="w-full text-[0.9375rem]">
+              <thead>
+                <tr className="text-left text-sm text-faint">
+                  <th scope="col" className="pb-2 font-normal">
+                    Measure
+                  </th>
+                  <th scope="col" className="pb-2 pl-4 text-right font-normal">
+                    Before
+                  </th>
+                  <th scope="col" className="pb-2 pl-4 text-right font-normal">
+                    After
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {impact.map((m) => (
+                  <tr key={m.label} className="border-t border-rule align-baseline">
+                    <td className="py-2.5">
+                      {capitalise(m.label)}
+                      <span className="block text-sm leading-snug text-faint">
+                        {m.detail}
+                      </span>
+                    </td>
+                    <td className="py-2.5 pl-4 text-right whitespace-nowrap text-muted tabular-nums">
+                      {m.before}
+                    </td>
+                    <td className="py-2.5 pl-4 text-right font-medium whitespace-nowrap tabular-nums">
+                      {m.after}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          </Row>
+
+          {(currentRole.highlights ?? []).map((group) => (
+            <Row
+              key={group.heading}
+              aside={<span className="text-fg">{group.heading}</span>}
+            >
+              <p className="font-medium">{group.gist}.</p>
+              <DashList
+                items={group.points}
+                className="mt-3 text-[0.9375rem] leading-relaxed text-muted"
+              />
+            </Row>
           ))}
-        </ol>
+        </div>
       </Section>
 
-      <Section title="Where this goes">
-        <ol className="border-b border-rule">
-          {roadmap.map((stage) => (
-            <li
-              key={stage.phase}
-              className="grid gap-4 border-t border-rule py-8 md:grid-cols-[minmax(9rem,14vw)_1fr] md:gap-12"
-            >
-              <div className="label pt-1">
-                {stage.phase} ·{" "}
-                <span className={stage.state === "current" ? "text-signal" : ""}>
-                  {stage.state === "done"
-                    ? "Complete"
-                    : stage.state === "current"
-                      ? "In progress"
-                      : "Planned"}
-                </span>
-              </div>
-              <div>
-                <h3 className="font-display text-h3">{stage.title}</h3>
-                <p className="prose-measure mt-3 text-body text-fg-muted">
-                  {stage.detail}
+      {/* ── Open source ───────────────────────────────────────────────────── */}
+      {oss ? (
+        <Section
+          title="Open source"
+          action={<MoreLink href="/open-source">Every pull request</MoreLink>}
+        >
+          <Row aside={formatRange(oss.start, oss.end)}>
+            <h3 className="font-medium">{oss.title}</h3>
+            <Meta items={[oss.org]} />
+            {oss.summary ? (
+              <p className="mt-3 text-[0.9375rem] leading-relaxed text-muted">
+                {oss.summary}
+              </p>
+            ) : null}
+            <DashList
+              items={oss.points}
+              className="mt-3 text-[0.9375rem] leading-relaxed text-muted"
+            />
+            <Meta className="mt-3" items={oss.tags ?? []} />
+          </Row>
+        </Section>
+      ) : null}
+
+      {/* ── Hackathon ─────────────────────────────────────────────────────── */}
+      {hackathon ? (
+        <Section
+          title="Smart India Hackathon"
+          action={<MoreLink href="/projects/postmark">Case study</MoreLink>}
+        >
+          <Row aside={formatRange(hackathon.start, hackathon.end)}>
+            <h3 className="font-medium">{hackathon.title}</h3>
+            <Meta items={[hackathon.org]} />
+            <DashList
+              items={hackathon.points}
+              className="mt-3 text-[0.9375rem] leading-relaxed text-muted"
+            />
+            <Meta className="mt-3" items={hackathon.tags ?? []} />
+          </Row>
+        </Section>
+      ) : null}
+
+      {/* ── Before software ───────────────────────────────────────────────────
+          Honestly dated and deliberately brief: a past job, not the argument
+          of the page. */}
+      <Section title="Before software">
+        <div className="space-y-4">
+          {earlierHistory.map((entry) => (
+            <Row key={entry.id} aside={formatRange(entry.start, entry.end)}>
+              <h3 className="font-medium">{entry.title}</h3>
+              <Meta items={[entry.org, entry.location]} />
+              {entry.points.map((point) => (
+                <p
+                  key={point}
+                  className="mt-2 text-[0.9375rem] leading-relaxed text-muted"
+                >
+                  {point}
                 </p>
-              </div>
-            </li>
+              ))}
+            </Row>
           ))}
-        </ol>
+        </div>
+        <p className="mt-6 text-[0.9375rem] leading-relaxed text-muted">
+          Education and certifications are on the{" "}
+          <Link href="/about#education" className="link text-fg">
+            about page
+          </Link>
+          .
+        </p>
       </Section>
     </div>
   );

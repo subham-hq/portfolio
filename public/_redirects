@@ -1,9 +1,29 @@
-# Routes renamed during development. Kept so any link already shared still
-# resolves. Cloudflare Pages reads this file directly.
+# Cloudflare Pages reads this file directly. Every URL the site has published
+# keeps resolving: pages folded into others point at their new home.
 
-/work            /projects        301
-/work/*          /projects/:splat 301
-/credentials     /certifications  301
-/stack           /tech-stack      301
-/skills          /tech-stack      301
-/cv              /resume          301
+# Renamed during development.
+/work              /projects            301
+/work/*            /projects/:splat     301
+/cv                /resume              301
+
+# Folded into About: skills, education, certifications and background.
+/certifications    /about               301
+/credentials       /about               301
+/education         /about               301
+/tech-stack        /about               301
+/stack             /about               301
+/skills            /about               301
+/ai-journey        /about               301
+
+# Folded into other pages.
+/timeline          /experience          301
+/github            /open-source         301
+/blog              /                    301
+/writing           /                    301
+
+# Study repositories: the code is the record, so they link straight to it.
+/projects/python-deep-dive            https://github.com/subham-hq/python-deep-dive              301
+/projects/pg-lab                      https://github.com/subham-hq/pg-lab                        301
+/projects/c-programming-fundamental   https://github.com/subham-hq/c-programming-fundamental     301
+/projects/leetcode-solutions          https://github.com/subham-hq/leetcode-solutions            301
+/projects/python-web-data             https://github.com/subham-hq/python_web_data_projects      301

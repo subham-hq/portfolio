@@ -1,60 +1,91 @@
 import type { Metadata } from "next";
-import { FadeIn } from "@/components/motion";
-
-import { ProjectRow } from "@/components/ProjectRow";
-import { PageHeader, Section } from "@/components/primitives";
+import Link from "next/link";
+import { ExternalLink, Meta, PageHeader, Row, Section } from "@/components/primitives";
 import { studyProjects, systemProjects } from "@/content/projects";
 
 export const metadata: Metadata = {
   title: "Projects",
   description:
-    "Backend projects by Subham Bhattacharya — multi-tenant systems, typed Python, and " +
-    "the study repositories underneath them.",
+    "Backend projects by Subham Bhattacharya — a live multi-tenant ordering SaaS, an " +
+    "email threat detection service, an async crawler, and the study repositories " +
+    "underneath them.",
   alternates: { canonical: "/projects" },
 };
 
 export default function ProjectsPage() {
   return (
-    <div className="shell">
+    <div className="page">
       <PageHeader
-        eyebrow="Projects"
-        title="Three systems. Four studies."
+        title="Projects"
         lede={
-          "The systems are designed work with the trade-offs written up end to end: a " +
-          "multi-tenant order platform, a team-built threat detection service, and a " +
-          "concurrent crawler built around its own limits. The study repositories are " +
-          "deliberate practice in Python internals, C and graph algorithms, and they " +
-          "say so."
+          "Systems I designed and can defend in detail, each with a write-up of the " +
+          "problem, the approach and the trade-offs. Below them, the study repositories: " +
+          "deliberate practice, labelled as such. Work for my employer is private and " +
+          "described on the experience page."
         }
       />
 
-      <Section title="Systems" aside={`${systemProjects.length} projects`}>
-        <ul className="border-b border-rule">
-          {systemProjects.map((project, i) => (
+      <Section title="Systems">
+        <ul className="space-y-9">
+          {systemProjects.map((project) => (
             <li key={project.slug}>
-              <FadeIn delay={(i * 60) / 1000}>
-                <ProjectRow
-                  project={project}
-                  position={i + 1}
-                  total={systemProjects.length}
+              <Row aside={project.year}>
+                <h3 className="font-medium">
+                  <Link href={`/projects/${project.slug}`} className="link">
+                    {project.name}
+                  </Link>
+                </h3>
+                <p className="mt-1 text-[0.9375rem] leading-relaxed text-muted">
+                  {project.summary}
+                </p>
+                <Meta className="mt-1" items={project.stack.slice(0, 5)} />
+                <Meta
+                  items={[
+                    project.status === "active" ? "In progress" : "Shipped",
+                    project.statusNote,
+                    project.live ? (
+                      <ExternalLink key="live" href={project.live} className="link">
+                        Live
+                      </ExternalLink>
+                    ) : null,
+                    project.repo ? (
+                      <ExternalLink key="repo" href={project.repo} className="link">
+                        Source
+                      </ExternalLink>
+                    ) : null,
+                  ]}
                 />
-              </FadeIn>
+              </Row>
             </li>
           ))}
         </ul>
       </Section>
 
-      <Section title="Studies" aside={`${studyProjects.length} repositories`}>
-        <ul className="border-b border-rule">
-          {studyProjects.map((project, i) => (
+      <Section title="Study repositories">
+        <ul className="space-y-6">
+          {studyProjects.map((project) => (
             <li key={project.slug}>
-              <FadeIn delay={(i * 60) / 1000}>
-                <ProjectRow
-                  project={project}
-                  position={i + 1}
-                  total={studyProjects.length}
+              <Row aside={project.year}>
+                <h3 className="font-medium">
+                  {project.repo ? (
+                    <ExternalLink href={project.repo} className="link">
+                      {project.name}
+                    </ExternalLink>
+                  ) : (
+                    project.name
+                  )}
+                </h3>
+                <p className="mt-1 text-[0.9375rem] leading-relaxed text-muted">
+                  {project.summary}
+                </p>
+                <Meta
+                  className="mt-1"
+                  items={[
+                    ...project.stack.slice(0, 4),
+                    project.status === "archived" ? "Archived" : null,
+                  ]}
                 />
-              </FadeIn>
+              </Row>
             </li>
           ))}
         </ul>

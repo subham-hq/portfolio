@@ -16,7 +16,7 @@
 #   form-action  where a native <form> may POST (not fetch — that is connect-src)
 
 /*
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'self'; frame-src https://www.youtube-nocookie.com; font-src 'self' data:; connect-src 'self' https://api.github.com https://contact-form.subham-bh.workers.dev; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; media-src 'none'; frame-src https://www.youtube-nocookie.com; font-src 'self' data:; connect-src 'self' https://contact-form.subham-bh.workers.dev; frame-ancestors 'none'; base-uri 'self'; form-action 'self'; object-src 'none'; upgrade-insecure-requests
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
   X-Frame-Options: DENY
@@ -31,12 +31,19 @@
   Cache-Control: public, max-age=604800
 /*.jpg
   Cache-Control: public, max-age=604800
+/*.webp
+  Cache-Control: public, max-age=604800
 /*.pdf
   Cache-Control: public, max-age=86400
 
-# The ambient track is 3.4 MB and only downloads for visitors who turn sound
-# on. Cached for 30 days rather than a year, and deliberately NOT `immutable`:
-# the filename never changes, so an immutable year would strand anyone who has
-# already heard it on the old track if you ever swap the file.
-/*.mp3
-  Cache-Control: public, max-age=2592000
+# Generated at build time and exported without an extension, so the type has
+# to be stated: some link-preview crawlers reject an image served as
+# application/octet-stream.
+/opengraph-image
+  Content-Type: image/png
+  Cache-Control: public, max-age=86400
+
+# Opens in the browser's viewer; saving it suggests a useful filename rather
+# than the URL slug.
+/subham-bhattacharya-resume.pdf
+  Content-Disposition: inline; filename="Subham_Bhattacharya_Resume.pdf"

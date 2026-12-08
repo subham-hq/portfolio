@@ -1,34 +1,27 @@
 import type { MetadataRoute } from "next";
-import { posts } from "@/content/posts";
-import { projects } from "@/content/projects";
+import { systemProjects } from "@/content/projects";
 import { SITE_URL } from "@/content/site";
 
 /** Required by `output: "export"`: metadata routes must be generated at build
  *  time rather than served on demand. */
 export const dynamic = "force-static";
 
+type Frequency = MetadataRoute.Sitemap[number]["changeFrequency"];
+
 /**
- * Generated from the content modules rather than hand-maintained, so it cannot
- * list a page that does not exist or omit one that does.
+ * Every page, plus one entry per case study, generated from the content
+ * modules so it cannot list a page that does not exist or omit one that does.
  */
-const routes = [
-  { path: "", priority: 1, frequency: "weekly" as const },
-  { path: "/about", priority: 0.9, frequency: "monthly" as const },
-  { path: "/projects", priority: 0.9, frequency: "monthly" as const },
-  { path: "/experience", priority: 0.8, frequency: "monthly" as const },
-  { path: "/education", priority: 0.7, frequency: "yearly" as const },
-  { path: "/certifications", priority: 0.7, frequency: "monthly" as const },
-  { path: "/tech-stack", priority: 0.7, frequency: "monthly" as const },
-  { path: "/ai-journey", priority: 0.7, frequency: "monthly" as const },
-  { path: "/timeline", priority: 0.6, frequency: "monthly" as const },
-  { path: "/open-source", priority: 0.7, frequency: "weekly" as const },
-  { path: "/github", priority: 0.6, frequency: "weekly" as const },
-  { path: "/resume", priority: 0.9, frequency: "monthly" as const },
-  { path: "/blog", priority: 0.6, frequency: "weekly" as const },
-  { path: "/writing", priority: 0.5, frequency: "weekly" as const },
-  { path: "/contact", priority: 0.9, frequency: "yearly" as const },
-  { path: "/privacy", priority: 0.2, frequency: "yearly" as const },
-  { path: "/terms", priority: 0.2, frequency: "yearly" as const },
+const routes: { path: string; priority: number; frequency: Frequency }[] = [
+  { path: "", priority: 1, frequency: "monthly" },
+  { path: "/experience", priority: 0.9, frequency: "monthly" },
+  { path: "/projects", priority: 0.9, frequency: "monthly" },
+  { path: "/open-source", priority: 0.8, frequency: "weekly" },
+  { path: "/about", priority: 0.8, frequency: "monthly" },
+  { path: "/resume", priority: 0.8, frequency: "monthly" },
+  { path: "/contact", priority: 0.6, frequency: "yearly" },
+  { path: "/privacy", priority: 0.2, frequency: "yearly" },
+  { path: "/terms", priority: 0.2, frequency: "yearly" },
 ];
 
 export default function sitemap(): MetadataRoute.Sitemap {
@@ -41,17 +34,11 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: route.frequency,
       priority: route.priority,
     })),
-    ...projects.map((project) => ({
+    ...systemProjects.map((project) => ({
       url: `${SITE_URL}/projects/${project.slug}`,
       lastModified: now,
       changeFrequency: "monthly" as const,
-      priority: project.featured ? 0.9 : 0.6,
-    })),
-    ...posts.map((post) => ({
-      url: post.external ?? `${SITE_URL}/blog/${post.slug}`,
-      lastModified: new Date(post.published),
-      changeFrequency: "yearly" as const,
-      priority: 0.6,
+      priority: 0.7,
     })),
   ];
 }

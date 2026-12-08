@@ -71,6 +71,20 @@ created for you. Add `www` as a second domain if you want it to redirect.
 
 ---
 
+## GitHub stats refresh
+
+The GitHub figures and the contribution graph on /open-source come from
+`src/content/github-stats.json`. The **Refresh GitHub stats** workflow updates
+it every morning (09:47 IST) and commits it, and that commit triggers the
+Cloudflare Pages build — no deploy hook or secret needed.
+
+- Run it now: GitHub → **Actions** → **Refresh GitHub stats** → **Run workflow**.
+- If the stats look stale, check that workflow's last run first.
+- Never put `[skip ci]` in that commit message: Cloudflare Pages skips builds
+  whose message contains it.
+
+---
+
 ## Vercel
 
 Import the repository. Everything is detected automatically. Set

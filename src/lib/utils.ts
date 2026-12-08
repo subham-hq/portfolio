@@ -26,8 +26,11 @@ export function formatMonth(value: string): string {
   return name ? `${name} ${year}` : (year ?? value);
 }
 
+/** "Mar 2026 – Present", with an en dash as ranges take. A range that starts
+ *  and ends in the same month is that month, not "Sep 2026 – Sep 2026". */
 export function formatRange(start: string, end: string): string {
-  return `${formatMonth(start)} — ${formatMonth(end)}`;
+  if (start === end) return formatMonth(start);
+  return `${formatMonth(start)} – ${formatMonth(end)}`;
 }
 
 /** Whole months between two YYYY-MM values, inclusive of the start month. */

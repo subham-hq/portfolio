@@ -1,131 +1,103 @@
+import { statSync } from "node:fs";
+import { join } from "node:path";
 import type { Metadata } from "next";
-import { BookCall } from "@/components/BookCall";
-import { Button, PageHeader, Section, SpecRow, Tag } from "@/components/primitives";
-import { credentials, languages, skills, timeline } from "@/content/records";
-import { bio, links, person } from "@/content/site";
-import { formatMonth, formatRange } from "@/lib/utils";
+import Image from "next/image";
+import Link from "next/link";
+import { Button, Meta, PageHeader } from "@/components/primitives";
+import { person, resume } from "@/content/site";
+import { formatMonth } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "Résumé",
-  description: `Résumé of ${person.name} — ${bio.oneLiner}`,
+  description: `Résumé of ${person.name}, backend engineer. One page, PDF, updated ${formatMonth(resume.updated)}.`,
   alternates: { canonical: "/resume" },
 };
 
+/** Read at build time, so the label cannot drift from the file it describes. */
+function pdfSize(): string | null {
+  try {
+    const bytes = statSync(join(process.cwd(), "public", resume.href)).size;
+    return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+  } catch {
+    return null;
+  }
+}
+
 /**
- * A readable résumé at a stable URL, plus the PDF for anyone who needs to file
- * one. The page is print-stylesheet aware, so ⌘P produces something usable even
- * if the PDF is out of date.
+ * The PDF as sent with an application, previewed as an image of page one: a
+ * PDF cannot be framed under this site's CSP, and phones render framed PDFs
+ * poorly anyway. Everything on it is also on the site, in more detail.
  */
 export default function ResumePage() {
-  const core = skills.flatMap((g) =>
-    g.items.filter((i) => i.depth === "core").map((i) => i.name),
-  );
+  const size = pdfSize();
 
   return (
-    <div className="shell">
-      <PageHeader eyebrow="Résumé" title={person.name} lede={bio.short} />
+    <div className="page">
+      <PageHeader
+        title="Résumé"
+        lede={
+          "One page: the current role, merged open-source work, projects, skills and " +
+          `education. Updated ${formatMonth(resume.updated)}.`
+        }
+      />
 
-      <div className="no-print flex flex-wrap gap-3 pb-4">
-        <Button href={links.resume} external>
+      <div className="no-print mt-6 flex flex-wrap gap-2">
+        <Button href={resume.href} download={resume.filename} variant="primary">
           Download PDF
         </Button>
-        {/* Anyone reading a résumé is evaluating. Give them the next step here
-            rather than making them find the contact page. */}
-        <BookCall />
-        <Button href={links.linkedin} variant="outline" external>
-          LinkedIn
-        </Button>
-        <Button href="/contact" variant="outline">
-          Contact
+        <Button href={resume.href} external>
+          Open in browser
         </Button>
       </div>
+      <Meta
+        className="mt-3"
+        items={[
+          `PDF, ${resume.format}`,
+          `${resume.pages} page${resume.pages === 1 ? "" : "s"}`,
+          size,
+          <span key="file" className="font-mono text-[0.8125rem]">
+            {resume.filename}
+          </span>,
+        ]}
+      />
 
-      <Section title="Details">
-        <dl className="border-b border-rule">
-          <SpecRow label="Role">
-            {person.role} · building toward {person.target}
-          </SpecRow>
-          <SpecRow label="Location">
-            {person.location} · {person.utcOffset}
-          </SpecRow>
-          <SpecRow label="Email">
-            <a href={links.email} className="link-underline">
-              {person.email}
-            </a>
-          </SpecRow>
-          <SpecRow label="Book a call">
-            <a
-              href={links.cal}
-              target="_blank"
-              rel="noreferrer noopener"
-              className="link-underline text-signal"
-            >
-              cal.com/subhambhattacharya/intro ↗
-            </a>
-          </SpecRow>
-          <SpecRow label="Core skills">{core.join(" · ")}</SpecRow>
-          <SpecRow label="Languages">
-            {languages.map((l) => `${l.name} (${l.level.toLowerCase()})`).join(" · ")}
-          </SpecRow>
-        </dl>
-      </Section>
+      <a
+        href={resume.href}
+        target="_blank"
+        rel="noopener"
+        aria-label="Open the résumé PDF in a new tab"
+        className="mt-10 block overflow-hidden rounded-md border border-rule shadow-[0_1px_2px_rgb(0_0_0/0.04),0_12px_32px_-16px_rgb(0_0_0/0.18)]"
+      >
+        <Image
+          src={resume.preview}
+          alt="Page one of the résumé: experience at energieleser, open-source contributions, projects, skills and education."
+          width={resume.previewWidth}
+          height={resume.previewHeight}
+          sizes="(min-width: 768px) 44rem, 100vw"
+          priority
+          className="h-auto w-full"
+        />
+      </a>
 
-      <Section title="Experience & education">
-        <ol className="border-b border-rule">
-          {timeline.map((entry) => (
-            <li
-              key={entry.id}
-              className="grid gap-3 border-t border-rule py-7 md:grid-cols-[minmax(9rem,14vw)_1fr] md:gap-12"
-            >
-              <p className="label">{formatRange(entry.start, entry.end)}</p>
-              <div>
-                <h3 className="font-display text-h3">{entry.title}</h3>
-                <p className="mono mt-1 text-label text-fg-muted">{entry.org}</p>
-                <ul className="prose-measure mt-3 space-y-1.5">
-                  {entry.points.map((point) => (
-                    <li key={point} className="text-body text-fg-muted">
-                      {point}
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </li>
-          ))}
-        </ol>
-      </Section>
-
-      <Section title="Certifications">
-        <ul className="border-b border-rule">
-          {credentials.map((c) => (
-            <li
-              key={c.title}
-              className="grid gap-2 border-t border-rule py-5 md:grid-cols-[minmax(9rem,14vw)_1fr] md:gap-12"
-            >
-              <p className="label">{formatMonth(c.issued)}</p>
-              <p className="text-body">
-                {c.title}
-                <span className="text-fg-muted"> — {c.issuer}</span>
-                {c.grade ? <span className="mono text-signal"> · {c.grade}</span> : null}
-              </p>
-            </li>
-          ))}
-        </ul>
-      </Section>
-
-      <Section title="Skills">
-        <div className="space-y-6">
-          {skills.map((group) => (
-            <div key={group.group}>
-              <p className="label mb-3">{group.group}</p>
-              <div className="flex flex-wrap gap-2">
-                {group.items.map((i) => (
-                  <Tag key={i.name}>{i.name}</Tag>
-                ))}
-              </div>
-            </div>
-          ))}
-        </div>
-      </Section>
+      <p className="mt-4 text-sm leading-relaxed text-faint">
+        The same material in more detail:{" "}
+        <Link href="/experience" className="link text-muted">
+          experience
+        </Link>
+        ,{" "}
+        <Link href="/open-source" className="link text-muted">
+          open source
+        </Link>
+        ,{" "}
+        <Link href="/projects" className="link text-muted">
+          projects
+        </Link>{" "}
+        and{" "}
+        <Link href="/about#skills" className="link text-muted">
+          skills
+        </Link>
+        .
+      </p>
     </div>
   );
 }

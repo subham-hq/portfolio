@@ -1,181 +1,276 @@
 import Link from "next/link";
-import type { ReactNode } from "react";
+import { Fragment, type ReactNode } from "react";
 import { cx } from "@/lib/utils";
-import { FadeIn, TextReveal } from "./motion";
 
-/** The structural primitive: a mono key beside a wide value. Used everywhere. */
-export function SpecRow({
-  label,
-  children,
+/**
+ * The few shapes every page is built from. Each page composes these and adds
+ * nothing of its own, which is what keeps the site consistent.
+ */
+
+/* ─────────────────────────────────────────────────────────────── arrows ── */
+
+const ARROWS = {
+  right: "M3.5 8h9M8.5 4l4 4-4 4",
+  left: "M12.5 8h-9M7.5 4l-4 4 4 4",
+  "up-right": "M5 11l6-6M6 5h5v5",
+  down: "M8 3.5v9M4 8.5l4 4 4-4",
+} as const;
+
+/**
+ * Drawn rather than typed: the Latin subset of Inter that Google Fonts serves
+ * has no arrow glyphs, so a typed → would fall back to whatever the visitor's
+ * system font draws.
+ */
+export function Arrow({
+  direction = "right",
   className,
 }: {
-  label: string;
-  children: ReactNode;
+  direction?: keyof typeof ARROWS;
   className?: string;
 }) {
   return (
-    <div className={cx("spec-row", className)}>
-      {/* Optical padding now lives in the stylesheet, applied only from 48rem
-          where the key and value sit side by side. Stacked, it read as a gap. */}
-      <dt className="label">{label}</dt>
-      <dd className="m-0 min-w-0">{children}</dd>
-    </div>
+    <svg
+      viewBox="0 0 16 16"
+      aria-hidden="true"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={1.5}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      className={cx("inline-block size-[0.85em] shrink-0 align-[-0.1em]", className)}
+    >
+      <path d={ARROWS[direction]} />
+    </svg>
   );
 }
 
-export function Section({
-  id,
-  title,
-  aside,
+/* ──────────────────────────────────────────────────────────────── links ── */
+
+/** Opens in a new tab and says so with ↗. Every page uses this for anything
+ *  off-site, so external links look the same everywhere. */
+export function ExternalLink({
+  href,
   children,
   className,
 }: {
-  id?: string;
-  title: string;
-  aside?: ReactNode;
+  href: string;
   children: ReactNode;
   className?: string;
 }) {
   return (
-    <section id={id} className={cx("border-t border-rule-strong py-band", className)}>
-      <FadeIn className="mb-7 flex flex-wrap items-baseline justify-between gap-x-4 gap-y-2 sm:mb-10">
-        <h2 className="label rule-sweep !text-fg-muted">{title}</h2>
-        {aside ? <div className="label">{aside}</div> : null}
-      </FadeIn>
+    <a href={href} target="_blank" rel="noreferrer noopener" className={className}>
       {children}
-    </section>
+      <Arrow direction="up-right" className="ml-0.5 text-faint" />
+    </a>
   );
 }
 
-export function Prose({ paragraphs }: { paragraphs: readonly string[] }) {
+/** "Full history →" — the link beside a section title, or under a list. */
+export function MoreLink({ href, children }: { href: string; children: ReactNode }) {
   return (
-    <div className="prose-measure text-lead text-fg-muted">
-      {paragraphs.map((p) => (
-        <p key={p.slice(0, 32)}>{p}</p>
-      ))}
-    </div>
+    <Link
+      href={href}
+      className="inline-flex items-center gap-1 text-sm text-muted transition-colors hover:text-fg"
+    >
+      {children}
+      <Arrow />
+    </Link>
   );
 }
 
 type ButtonProps = {
   href: string;
   children: ReactNode;
-  variant?: "solid" | "outline";
+  variant?: "primary" | "secondary";
+  /** Saves the target under this filename instead of navigating to it. */
+  download?: string;
   external?: boolean;
-  /** Stacks full-width below 640px, then returns to intrinsic width. */
-  fullWidth?: boolean;
 };
 
 export function Button({
   href,
   children,
-  variant = "solid",
+  variant = "secondary",
+  download,
   external,
-  fullWidth,
 }: ButtonProps) {
-  // min-h-11 is 44px — the WCAG 2.5.8 / Apple HIG minimum. The previous
-  // px-4 py-2.5 box measured 36px, so every call to action on the site was
-  // under the threshold.
-  const base =
-    "mono inline-flex min-h-11 items-center gap-2 rounded-sm px-4 py-2.5 text-label uppercase tracking-[0.11em] transition-all duration-300";
-  const styles =
-    variant === "solid"
-      ? "bg-fg text-bg hover:opacity-85"
-      : "border border-rule-strong text-fg-muted hover:border-signal hover:text-signal";
+  // 40px tall on touch screens, 36px from 640px up.
+  const className = cx(
+    "inline-flex h-10 items-center justify-center gap-2 rounded-md px-4 text-sm font-medium transition-colors sm:h-9 sm:px-3.5",
+    variant === "primary"
+      ? "bg-fg text-bg hover:bg-fg/85"
+      : "border border-rule-strong text-fg hover:bg-subtle",
+  );
 
-  const width = fullWidth ? "w-full justify-center sm:w-auto sm:justify-start" : "";
-
+  if (download) {
+    return (
+      <a href={href} download={download} className={className}>
+        {children}
+        <Arrow direction="down" />
+      </a>
+    );
+  }
   if (external) {
     return (
-      <a
-        href={href}
-        target="_blank"
-        rel="noreferrer noopener"
-        className={cx(base, styles, width)}
-      >
+      <a href={href} target="_blank" rel="noreferrer noopener" className={className}>
         {children}
-        <span aria-hidden="true">↗</span>
+        <Arrow direction="up-right" />
       </a>
     );
   }
   return (
-    <Link href={href} className={cx(base, styles, width)}>
+    <Link href={href} className={className}>
       {children}
-      <span aria-hidden="true">→</span>
     </Link>
   );
 }
 
-/**
- * An external link when there is somewhere to go, and the same box without the
- * anchor semantics when there is not.
- *
- * Exists because `<a href={undefined}>` still renders an <a>: focusable, in the
- * tab order, announced as a link by a screen reader, and doing nothing when
- * activated. A credential with no public verification URL should render as
- * text, not as a link that lies.
- */
-export function MaybeLink({
-  href,
-  className,
-  children,
-}: {
-  href?: string;
-  className?: string;
-  children: ReactNode;
-}) {
-  if (!href) return <div className={className}>{children}</div>;
-  return (
-    <a href={href} target="_blank" rel="noreferrer noopener" className={className}>
-      {children}
-    </a>
-  );
-}
+/* ────────────────────────────────────────────────────────────── layout ── */
 
-export function Tag({ children }: { children: ReactNode }) {
+export function PageHeader({ title, lede }: { title: ReactNode; lede?: ReactNode }) {
   return (
-    <span className="mono rounded-xs border border-rule px-2 py-0.5 text-micro text-fg-faint">
-      {children}
-    </span>
-  );
-}
-
-/** A small coloured dot that encodes which of the two tracks something belongs to. */
-export function TrackDot({ track }: { track: "systems" | "operations" }) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cx(
-        "mt-[0.55rem] inline-block size-1.5 shrink-0 rounded-full",
-        track === "systems" ? "bg-signal" : "bg-ledger",
-      )}
-    />
-  );
-}
-
-export function PageHeader({
-  eyebrow,
-  title,
-  lede,
-}: {
-  eyebrow: string;
-  title: string;
-  lede?: string;
-}) {
-  return (
-    <header className="py-band">
-      <FadeIn>
-        <p className="label rule-sweep mb-4 inline-block sm:mb-6">{eyebrow}</p>
-      </FadeIn>
-      {/* Every page opens the way the index does: eyebrow, then a word-masked
-          heading, then the lede. The rhythm is what makes eleven different
-          routes read as one site. */}
-      <TextReveal as="h1" text={title} className="font-display text-h1 max-w-[16ch]" />
+    <header className="pt-10 sm:pt-16">
+      <h1 className="text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.022em] sm:text-[2rem]">
+        {title}
+      </h1>
       {lede ? (
-        <FadeIn delay={0.18}>
-          <p className="prose-measure mt-6 text-lead text-fg-muted sm:mt-8">{lede}</p>
-        </FadeIn>
+        <p className="mt-3 max-w-[38rem] text-[1.0625rem] leading-relaxed text-muted">
+          {lede}
+        </p>
       ) : null}
     </header>
+  );
+}
+
+/** A titled block. The hairline under the title is the site's one structural
+ *  device: it reads as a section of a document. */
+export function Section({
+  id,
+  title,
+  action,
+  children,
+  className,
+}: {
+  id?: string;
+  title: string;
+  action?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <section id={id} className={cx("mt-14 sm:mt-20", className)}>
+      <div className="mb-6 flex items-baseline justify-between gap-4 border-b border-rule pb-2.5">
+        <h2 className="text-[0.9375rem] font-semibold">{title}</h2>
+        {action ? <div className="shrink-0">{action}</div> : null}
+      </div>
+      {children}
+    </section>
+  );
+}
+
+/**
+ * The two-column row: a narrow aside (a date, a key) and the content. Stacks
+ * below 640px. Baseline-aligned, so the aside sits level with the first line
+ * of the content whatever their sizes.
+ */
+export function Row({
+  aside,
+  children,
+  className,
+}: {
+  aside?: ReactNode;
+  children: ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cx(
+        "grid gap-x-6 gap-y-0.5 sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:items-baseline",
+        className,
+      )}
+    >
+      <div className="text-sm text-faint tabular-nums">{aside}</div>
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}
+
+/** Key–value pairs: specifications, facts, policies. */
+export function Facts({
+  items,
+  className,
+}: {
+  items: readonly { key: string; value: ReactNode }[];
+  className?: string;
+}) {
+  return (
+    <dl className={cx("border-y border-rule", className)}>
+      {items.map((item, i) => (
+        <div
+          key={item.key}
+          className={cx(
+            "grid gap-x-6 gap-y-0.5 py-3 sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:items-baseline",
+            i > 0 && "border-t border-rule",
+          )}
+        >
+          <dt className="text-sm text-faint">{item.key}</dt>
+          <dd className="text-[0.9375rem] leading-relaxed">{item.value}</dd>
+        </div>
+      ))}
+    </dl>
+  );
+}
+
+/* ──────────────────────────────────────────────────────────────── text ── */
+
+/**
+ * "Python · Flask · PostgreSQL". Each separator is glued to the item before
+ * it with a no-break space, so a wrapped line never starts with a dot.
+ */
+export function Meta({ items, className }: { items: ReactNode[]; className?: string }) {
+  const present = items.filter(
+    (item) => item !== null && item !== undefined && item !== false && item !== "",
+  );
+  return (
+    <p className={cx("text-sm leading-6 text-faint", className)}>
+      {present.map((item, i) => (
+        <Fragment key={i}>
+          {item}
+          {i < present.length - 1 ? " · " : null}
+        </Fragment>
+      ))}
+    </p>
+  );
+}
+
+export function DashList({
+  items,
+  className,
+}: {
+  items: readonly ReactNode[];
+  className?: string;
+}) {
+  return (
+    <ul className={cx("dash-list", className)}>
+      {items.map((item, i) => (
+        <li key={i}>{item}</li>
+      ))}
+    </ul>
+  );
+}
+
+export function Prose({
+  paragraphs,
+  className,
+}: {
+  paragraphs: readonly string[];
+  className?: string;
+}) {
+  return (
+    <div className={cx("prose", className)}>
+      {paragraphs.map((p) => (
+        <p key={p.slice(0, 48)}>{p}</p>
+      ))}
+    </div>
   );
 }

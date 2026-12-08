@@ -5,7 +5,6 @@ import type { FormEvent } from "react";
 import { z } from "zod";
 import { person } from "@/content/site";
 import { cx } from "@/lib/utils";
-import { CopyEmail } from "./CopyEmail";
 
 /**
  * Contact form.
@@ -14,14 +13,12 @@ import { CopyEmail } from "./CopyEmail";
  * The form posts to a Cloudflare Worker, which holds the Resend API key and
  * relays the message. The key never reaches the bundle.
  *
- * Validation runs here with the same Zod schema that shapes the field hints,
- * so the two cannot disagree. This is a courtesy to the visitor, not a
- * control — anyone can POST to the Worker directly, so the Worker validates
- * again and is the real boundary.
+ * Validation runs here as a courtesy to the visitor, not as a control: anyone
+ * can POST to the Worker directly, so the Worker validates again and is the
+ * real boundary.
  *
- * Every outcome is visible: sending, sent, and failed each render. A failed
- * send falls back to the direct address with a copy button. It never silently
- * swallows a message.
+ * Every outcome is visible. A failed send says so and gives the address to
+ * write to instead; a message is never swallowed silently.
  */
 
 const schema = z.object({
@@ -31,14 +28,17 @@ const schema = z.object({
   body: z
     .string()
     .trim()
-    .min(20, "Tell me a little more — 20 characters minimum.")
-    .max(4000, "That is over 4000 characters. Email me directly instead."),
+    .min(20, "Tell me a little more: 20 characters at least.")
+    .max(4000, "That is over 4,000 characters. Email me directly instead."),
 });
 
 const ENDPOINT = "https://contact-form.subham-bh.workers.dev";
 
 type Field = "name" | "email" | "subject" | "body";
 type Status = "idle" | "sending" | "sent" | "error";
+
+const FIELD_ORDER: Field[] = ["name", "email", "subject", "body"];
+const EMPTY: Record<Field, string> = { name: "", email: "", subject: "", body: "" };
 
 function FieldRow({
   label,
@@ -48,7 +48,6 @@ function FieldRow({
   error,
   type = "text",
   rows,
-  placeholder,
   autoComplete,
 }: {
   label: string;
@@ -58,78 +57,70 @@ function FieldRow({
   error?: string;
   type?: string;
   rows?: number;
-  placeholder?: string;
   autoComplete?: string;
 }) {
   const id = useId();
   const errorId = `${id}-error`;
-  // 16px minimum: iOS Safari zooms the viewport on focus for anything smaller,
-  // which throws the visitor out of the layout mid-form.
-  const shared = cx(
-    "w-full min-h-12 border-b bg-transparent py-3 text-body text-fg outline-none transition-colors",
-    "placeholder:text-fg-faint focus:border-signal",
-    error ? "border-[color:var(--stop)]" : "border-rule-strong",
+  // 16px text: iOS Safari zooms the page on focus for anything smaller.
+  const control = cx(
+    "block w-full rounded-md border bg-bg px-3 text-base text-fg transition-colors",
+    "focus:border-fg focus:ring-1 focus:ring-fg focus:outline-none",
+    error ? "border-danger" : "border-rule-strong",
   );
 
   return (
-    <div className="grid gap-2 md:grid-cols-[minmax(9rem,14vw)_1fr] md:gap-12">
-      <label htmlFor={id} className="label pt-4">
+    <div>
+      <label htmlFor={id} className="mb-1.5 block text-sm font-medium">
         {label}
       </label>
-      <div>
-        {rows ? (
-          <textarea
-            id={id}
-            name={name}
-            rows={rows}
-            value={value}
-            onChange={(e) => onChange(name, e.target.value)}
-            placeholder={placeholder}
-            aria-invalid={Boolean(error)}
-            aria-describedby={error ? errorId : undefined}
-            className={cx(shared, "min-h-32 resize-y")}
-          />
-        ) : (
-          <input
-            id={id}
-            name={name}
-            type={type}
-            value={value}
-            onChange={(e) => onChange(name, e.target.value)}
-            placeholder={placeholder}
-            autoComplete={autoComplete}
-            aria-invalid={Boolean(error)}
-            aria-describedby={error ? errorId : undefined}
-            className={shared}
-          />
-        )}
-        {error ? (
-          <p id={errorId} className="mono mt-2 text-micro text-[color:var(--stop)]">
-            {error}
-          </p>
-        ) : null}
-      </div>
+      {rows ? (
+        <textarea
+          id={id}
+          name={name}
+          rows={rows}
+          required
+          value={value}
+          onChange={(e) => onChange(name, e.target.value)}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? errorId : undefined}
+          className={cx(control, "resize-y py-2.5 leading-relaxed")}
+        />
+      ) : (
+        <input
+          id={id}
+          name={name}
+          type={type}
+          required
+          value={value}
+          onChange={(e) => onChange(name, e.target.value)}
+          autoComplete={autoComplete}
+          aria-invalid={Boolean(error)}
+          aria-describedby={error ? errorId : undefined}
+          className={cx(control, "h-11")}
+        />
+      )}
+      {error ? (
+        <p id={errorId} className="mt-1.5 text-sm text-danger">
+          {error}
+        </p>
+      ) : null}
     </div>
   );
 }
-
-const EMPTY = { name: "", email: "", subject: "", body: "" };
-
-const ROW = "grid gap-4 md:grid-cols-[minmax(9rem,14vw)_1fr] md:gap-12";
 
 export function ContactForm() {
   const [values, setValues] = useState(EMPTY);
   const [errors, setErrors] = useState<Partial<Record<Field, string>>>({});
   const [status, setStatus] = useState<Status>("idle");
   const [message, setMessage] = useState("");
-  // Only a transport failure warrants pushing the visitor to email directly.
+  // Only a transport failure warrants sending the visitor to email instead.
   // A validation failure is theirs to fix in place.
   const [showFallback, setShowFallback] = useState(false);
 
   const update = (name: Field, value: string) => {
     setValues((v) => ({ ...v, [name]: value }));
     setErrors((e) => ({ ...e, [name]: undefined }));
-    // Typing again clears a stale banner from the previous attempt.
+    // Typing again clears the outcome of the previous attempt.
     setStatus((s) => (s === "idle" || s === "sending" ? s : "idle"));
   };
 
@@ -141,12 +132,13 @@ export function ContactForm() {
 
   const onSubmit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
+    const form = event.currentTarget;
 
     // Honeypot: hidden from sight and from assistive technology. Anything in it
     // came from a bot, so report success and let it stop retrying. The Worker
     // repeats this check, since a bot posting directly never runs this code.
-    const form = event.currentTarget;
-    const honeypot = (form.elements.namedItem("company") as HTMLInputElement)?.value;
+    const honeypot = (form.elements.namedItem("company") as HTMLInputElement | null)
+      ?.value;
     if (honeypot) {
       setStatus("sent");
       return;
@@ -160,7 +152,15 @@ export function ContactForm() {
         if (key && !next[key]) next[key] = issue.message;
       }
       setErrors(next);
-      fail("Check the highlighted fields.", false);
+      fail("Check the fields marked above.", false);
+      // Move focus to the first field to fix, once its error is rendered and
+      // linked, so a screen reader announces the message with the field.
+      const first = FIELD_ORDER.find((f) => next[f]);
+      if (first) {
+        requestAnimationFrame(() => {
+          (form.elements.namedItem(first) as HTMLElement | null)?.focus();
+        });
+      }
       return;
     }
 
@@ -192,99 +192,84 @@ export function ContactForm() {
       setShowFallback(false);
       setStatus("sent");
     } catch (err) {
-      // Keep the real reason in the console; the visitor gets the fallback.
+      // Keep the real reason in the console; the visitor gets the address.
       console.error("Contact form submission failed:", err);
-      fail(
-        "The message did not send. Email me directly — the address is below and the button copies it.",
-        true,
-      );
+      fail("The message did not send. Please email me directly at", true);
     }
   };
 
   return (
-    <form onSubmit={onSubmit} noValidate className="grid gap-8">
+    <form onSubmit={onSubmit} noValidate className="max-w-[36rem] space-y-5">
       <div aria-hidden="true" className="absolute -left-[9999px]">
         <label htmlFor="company">Company</label>
         <input id="company" name="company" type="text" tabIndex={-1} autoComplete="off" />
       </div>
 
-      <FieldRow
-        label="Name"
-        name="name"
-        value={values.name}
-        onChange={update}
-        error={errors.name}
-        autoComplete="name"
-        placeholder="Your name"
-      />
-      <FieldRow
-        label="Email"
-        name="email"
-        type="email"
-        value={values.email}
-        onChange={update}
-        error={errors.email}
-        autoComplete="email"
-        placeholder="Where I should reply"
-      />
+      <div className="grid gap-5 sm:grid-cols-2">
+        <FieldRow
+          label="Name"
+          name="name"
+          value={values.name}
+          onChange={update}
+          error={errors.name}
+          autoComplete="name"
+        />
+        <FieldRow
+          label="Email"
+          name="email"
+          type="email"
+          value={values.email}
+          onChange={update}
+          error={errors.email}
+          autoComplete="email"
+        />
+      </div>
       <FieldRow
         label="Subject"
         name="subject"
         value={values.subject}
         onChange={update}
         error={errors.subject}
-        placeholder="Role, project, or question"
       />
       <FieldRow
         label="Message"
         name="body"
-        rows={6}
+        rows={7}
         value={values.body}
         onChange={update}
         error={errors.body}
-        placeholder="What you're working on and what you need."
       />
 
-      <div className={ROW}>
-        <span />
-        <div className="flex flex-wrap items-center gap-3">
-          <button
-            type="submit"
-            disabled={status === "sending"}
-            className="mono inline-flex min-h-11 w-full items-center justify-center gap-2 rounded-sm bg-fg px-5 py-3 text-label uppercase tracking-[0.11em] text-bg transition-opacity hover:opacity-85 disabled:opacity-50 sm:w-auto"
-          >
-            {status === "sending" ? "Sending" : "Send message"}
-            <span aria-hidden="true">{status === "sending" ? "…" : "→"}</span>
-          </button>
-          <CopyEmail />
-        </div>
+      <div className="flex flex-wrap items-center gap-x-4 gap-y-3 pt-1">
+        <button
+          type="submit"
+          disabled={status === "sending"}
+          className="inline-flex h-10 items-center justify-center rounded-md bg-fg px-4 text-sm font-medium text-bg transition-colors hover:bg-fg/85 disabled:cursor-wait disabled:opacity-60 sm:h-9 sm:px-3.5"
+        >
+          {status === "sending" ? "Sending…" : "Send message"}
+        </button>
+        {/* Always rendered, so screen readers announce what appears in it. */}
+        <p
+          aria-live="polite"
+          className={cx("text-sm", status === "error" ? "text-danger" : "text-muted")}
+        >
+          {status === "sent" ? "Sent. I will reply to the address you gave." : null}
+          {status === "error" ? (
+            <>
+              {message}
+              {showFallback ? (
+                <>
+                  {" "}
+                  <a href={`mailto:${person.email}`} className="link">
+                    {person.email}
+                  </a>
+                  .
+                </>
+              ) : null}
+            </>
+          ) : null}
+        </p>
       </div>
-
-      {status === "sent" ? (
-        <div role="status" className={ROW}>
-          <span />
-          <p className="mono text-label text-fg">
-            Message sent. I&rsquo;ll reply to the address you gave.
-          </p>
-        </div>
-      ) : null}
-
-      {status === "error" && message ? (
-        <div role="alert" className={ROW}>
-          <span />
-          <p className="mono text-label text-[color:var(--stop)]">
-            {message}
-            {showFallback ? (
-              <>
-                {" "}
-                <a href={`mailto:${person.email}`} className="link-underline">
-                  {person.email}
-                </a>
-              </>
-            ) : null}
-          </p>
-        </div>
-      ) : null}
     </form>
   );
 }

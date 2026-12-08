@@ -1,31 +1,47 @@
-# Images to add
+# Images and files
 
-The site builds and deploys without any of these. Add them when convenient;
-each one is optional and each has a defined fallback.
+All files go in `public/` unless noted. Every one has a defined owner in the
+code, so replacing a file never means editing JSX.
 
-All files go in `public/`.
+| File | Size | Format | Where it appears | Notes |
+| --- | --- | --- | --- | --- |
+| `subham-bhattacharya-resume.pdf` | A4, 1 page | PDF | /resume (view and download), and the download link on the home page | Replace in place — keep the name, so links already shared still work. Downloads save as `Subham_Bhattacharya_Resume.pdf` (`resume.filename` in `site.ts`, plus a `Content-Disposition` header in `_headers`). |
+| `resume-preview.webp` | 960 × 1358 | WebP | /resume | Page one of the PDF. Regenerate whenever the PDF changes (below). |
+| `portrait.jpg` | 900 × 900 | JPEG | Master copy; not shown on the site | Square crop, face in the upper third. Metadata stripped. The two below are made from it. |
+| `portrait-400.jpg` | 400 × 400 | JPEG | Home page, About page, the link-preview card, JSON-LD | Every portrait on the site is this file. |
+| `portrait-square.jpg` | 800 × 800 | JPEG | Reuse on LinkedIn / GitHub | Same crop. |
+| `src/app/icon.png`, `src/app/apple-icon.png` | 512², 180² | PNG | Browser tab, iOS home screen | A plain "SB" monogram, white on `#171717`. Next.js wires up the `<link>` tags. |
 
-| File | Size | Ratio | Format | Where it appears | Notes |
-| --- | --- | --- | --- | --- | --- |
-| `subham-bhattacharya-resume.pdf` | — | — | PDF | About, Contact, Résumé, footer | **Highest priority.** Four links currently 404. One page. Name the file exactly this. |
-| `portrait.jpg` | 1200 × 1500 | 4:5 | JPEG, ~200 kB | About page | Plain background, natural light, waist-up, looking at camera. No suit. |
-| `portrait-square.jpg` | 800 × 800 | 1:1 | JPEG | Reuse on LinkedIn / GitHub | Crop from the same shoot. |
-| `favicon.ico` | 32 × 32 | 1:1 | ICO | Browser tab | Monogram `SB` in IBM Plex Mono, `#080c0c` on transparent. |
-| `icon.png` | 512 × 512 | 1:1 | PNG | PWA / Android | Same mark, 15% padding. |
-| `apple-icon.png` | 180 × 180 | 1:1 | PNG | iOS home screen | Same mark, opaque background — iOS ignores transparency. |
-| `orderflow-*.png` | 1600 × 1000 | 8:5 | PNG | OrderFlow case study | 3–4 screenshots: login, admin catalogue, order list, client dashboard. Use realistic seed data. Never a real customer name. |
+Not needed: an OpenGraph image. It is generated at build time from
+`src/app/opengraph-image.tsx` (the portrait, name, role and headline), so it can
+never drift out of sync with the copy.
 
-Not needed: an OpenGraph image. It is generated at request time from
-`src/app/opengraph-image.tsx`, so it can never drift out of sync with the copy.
+## Updating the résumé
 
-## Adding the icons
+1. Copy the new PDF over `public/subham-bhattacharya-resume.pdf`.
+2. Render page one and convert it (macOS; `sharp` is already installed):
 
-Drop `favicon.ico`, `icon.png` and `apple-icon.png` into `src/app/` (not
-`public/`) and Next.js wires up the `<link>` tags automatically. No config.
+   ```bash
+   qlmanage -t -s 1700 -o /tmp public/subham-bhattacharya-resume.pdf
+   node -e 'require("sharp")("/tmp/subham-bhattacharya-resume.pdf.png").flatten({background:"#fff"}).resize({width:960}).webp({quality:78,effort:6}).toFile("public/resume-preview.webp")'
+   ```
+
+3. In `src/content/site.ts`, bump `resume.updated` (and `previewHeight` if the
+   page size changed). The file size on /resume is read at build time.
+
+## Updating the portrait
+
+Crop to a square with the face in the upper third, then strip metadata and
+compress — `sharp` drops EXIF (including GPS) by default:
+
+```bash
+node -e 'require("sharp")("photo.jpg").rotate().resize(900,900).jpeg({quality:82,mozjpeg:true,progressive:true}).toFile("public/portrait.jpg")'
+sips -Z 400 public/portrait.jpg --out public/portrait-400.jpg
+```
 
 ## Adding screenshots to a case study
 
 1. Put the files in `public/`.
-2. Import `next/image` in `src/app/work/[slug]/page.tsx`.
+2. Import `next/image` in `src/app/projects/[slug]/page.tsx`.
 3. Render below the relevant `<Section>`, with `sizes` set and real `alt` text
    describing what the screen shows — not "screenshot of OrderFlow".

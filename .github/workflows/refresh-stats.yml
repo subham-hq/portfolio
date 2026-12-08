@@ -1,11 +1,64 @@
 name: Refresh GitHub stats
+
+# Rebuilds src/content/github-stats.json every day and commits it. The push is
+# what redeploys the site: Cloudflare Pages builds every commit to main.
+#
+# This replaces a job that POSTed to a Pages deploy hook. That hook's secret was
+# never set, so every run failed at `curl ""` — and even a successful redeploy
+# would not have refreshed anything, because the build no longer ran the fetch
+# script. Committing the data needs no secret at all and leaves a visible
+# history of when the numbers last moved.
+#
+# Token: the workflow's own GITHUB_TOKEN reads public profile data, including
+# the contribution calendar. Set a GH_READ_TOKEN repository secret (a
+# fine-grained PAT with no extra permissions) to use your own token instead.
+#
+# The commit message must not contain "[skip ci]" or "[CI Skip]": Cloudflare
+# Pages skips the build for those, and the deploy is the point of the push.
+
 on:
   schedule:
-    - cron: "17 4 * * *"
+    - cron: "17 4 * * *" # 09:47 IST
   workflow_dispatch:
 
+permissions:
+  contents: write
+
+concurrency:
+  group: refresh-stats
+  cancel-in-progress: false
+
 jobs:
-  redeploy:
+  refresh:
     runs-on: ubuntu-latest
+    timeout-minutes: 10
     steps:
-      - run: curl -fsS -X POST "${{ secrets.CF_PAGES_DEPLOY_HOOK }}"
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      # The script uses only Node built-ins, so there is no `npm ci` here.
+      # STATS_STRICT makes any API failure fail this job instead of quietly
+      # keeping the old snapshot.
+      - name: Fetch stats
+        run: node scripts/fetch-github-stats.mjs
+        env:
+          GITHUB_TOKEN: ${{ secrets.GH_READ_TOKEN || github.token }}
+          STATS_STRICT: "1"
+
+      - name: Commit the snapshot
+        run: |
+          if git diff --quiet -- src/content/github-stats.json; then
+            echo "Snapshot unchanged."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add src/content/github-stats.json
+          git commit -m "chore(stats): refresh GitHub snapshot"
+          # A push to main between checkout and now would reject ours; the
+          # snapshot is the only file this job touches, so rebasing is safe.
+          git pull --rebase --autostash origin main
+          git push origin HEAD:main

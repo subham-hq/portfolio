@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
-import { PageHeader, Section, SpecRow } from "@/components/primitives";
-import { emails, person } from "@/content/site";
+import { Facts, PageHeader, Section } from "@/components/primitives";
+import { emails, links, person } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "Privacy",
@@ -10,66 +10,94 @@ export const metadata: Metadata = {
 
 export default function PrivacyPage() {
   return (
-    <div className="shell">
+    <div className="page">
       <PageHeader
-        eyebrow="Privacy"
-        title="What this site collects, in plain terms."
-        lede="Short version: no cookies, no advertising, no cross-site tracking, and nothing sold."
+        title="Privacy"
+        lede="No cookies, no analytics, no advertising and no cross-site tracking. Nothing is sold."
       />
 
-      <Section title="Summary">
-        <dl className="border-b border-rule">
-          <SpecRow label="Cookies">None. The site sets no cookies of any kind.</SpecRow>
-          <SpecRow label="Analytics">
-            None. No page views, no sessions, no performance beacons, no fingerprinting. I
-            do not know that you were here unless you write to me.
-          </SpecRow>
-          <SpecRow label="Theme preference">
-            Stored in your browser&apos;s localStorage so the site remembers light or
-            dark. It never leaves your device.
-          </SpecRow>
-          <SpecRow label="Contact form">
-            Your name, email address and message are sent to my inbox through Resend, an
-            email delivery provider. They are used to reply to you and nothing else.
-          </SpecRow>
-          <SpecRow label="Booking a call">
-            The scheduling page is Cal.com, not this site. If you book, you give them your
-            name, email address and timezone so they can send the invite. I see what you
-            put on that form and nothing else.
-          </SpecRow>
-          <SpecRow label="How long I keep things">
-            Messages stay in my inbox while the conversation is live and are deleted when
-            it is not. Bookings live in my calendar. Ask me to remove either and I will,
-            same day.
-          </SpecRow>
-          <SpecRow label="Hosting">
-            Cloudflare Pages serves the site and logs each request — IP address,
-            timestamp, user agent — which is what any web server does in order to answer
-            you at all. In their dashboard I see aggregate totals, never individual
-            visitors.
-          </SpecRow>
-          <SpecRow label="Third parties">
-            Three, and only when you choose them: Cal.com if you book a call, Resend if
-            you send a message, Cloudflare because it serves the page. Repository and
-            contribution data is fetched from GitHub at build time, so your browser never
-            contacts GitHub. Fonts, images and audio are served from this domain.
-          </SpecRow>
-          <SpecRow label="Selling data">Never. There is nothing to sell.</SpecRow>
-        </dl>
-      </Section>
+      <Facts
+        className="mt-10"
+        items={[
+          { key: "Cookies", value: "None. The site sets no cookies of any kind." },
+          {
+            key: "Analytics",
+            value:
+              "None: no page views, sessions, performance beacons or fingerprinting. I do " +
+              "not know you were here unless you write to me.",
+          },
+          {
+            key: "Theme",
+            value:
+              "The site follows your system's light or dark setting. If you override it " +
+              "with the toggle, the choice is kept in your browser's localStorage and " +
+              "never leaves your device.",
+          },
+          {
+            key: "Contact form",
+            value:
+              "Your name, email address and message pass through a Cloudflare Worker to " +
+              "Resend, an email delivery provider, which delivers them to my inbox. They " +
+              "are used to reply to you and for nothing else.",
+          },
+          {
+            key: "Booking a call",
+            value:
+              "Scheduling happens on Cal.com, not on this site. If you book, you give " +
+              "them your name, email address and time zone so they can send the invite.",
+          },
+          {
+            key: "Videos",
+            value:
+              "Project videos come from YouTube's privacy-enhanced domain and load only " +
+              "when you press play. Until then your browser makes no request to YouTube.",
+          },
+          {
+            key: "Hosting",
+            value:
+              "Cloudflare Pages serves the site and logs each request (IP address, time, " +
+              "user agent), as any web server must in order to answer. I see aggregate " +
+              "totals, never individual visitors.",
+          },
+          {
+            key: "Third parties",
+            value:
+              "Cloudflare, because it serves the page; otherwise only the ones you choose: " +
+              "Resend if you send a message, Cal.com if you book a call, YouTube if you " +
+              "play a video. GitHub data is fetched when the site is built, so your " +
+              "browser never contacts GitHub. Fonts and images are served from this domain.",
+          },
+          {
+            key: "Retention",
+            value:
+              "Messages stay in my inbox while the conversation is live and are deleted " +
+              "after. Bookings live in my calendar. Ask me to remove either and I will, " +
+              "the same day.",
+          },
+          { key: "Selling data", value: "Never. There is nothing to sell." },
+        ]}
+      />
 
       <Section title="Your data">
-        <div className="prose-measure text-lead text-fg-muted">
+        <div className="prose max-w-[38rem] text-[0.9375rem] text-muted">
           <p>
-            If you have written to me and want that message deleted, email{" "}
-            <a href={`mailto:${emails.privacy}`} className="link-underline">
+            If you have written to me and want the message deleted, email{" "}
+            <a href={`mailto:${emails.privacy}`} className="link text-fg">
               {emails.privacy}
             </a>{" "}
-            and I will delete it. No form, no process, no verification hoops.
+            and I will delete it. No form and no verification.
           </p>
           <p>
-            If this policy changes, the change will appear here. The site is open source,
-            so the history is public.
+            Any change to this policy will appear on this page. The site&apos;s{" "}
+            <a
+              href={links.source}
+              target="_blank"
+              rel="noreferrer noopener"
+              className="link text-fg"
+            >
+              source code
+            </a>{" "}
+            is public, so the history of every change is too.
           </p>
         </div>
       </Section>
