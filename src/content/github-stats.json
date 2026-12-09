@@ -1,12 +1,12 @@
 {
   "ok": true,
-  "generatedAt": "2026-12-08T17:58:13.665Z",
+  "generatedAt": "2026-12-09T17:58:40.810Z",
   "login": "subham-hq",
   "stats": {
     "followers": 528,
     "publicRepos": 15,
     "stars": 61,
-    "commits": 558,
+    "commits": 560,
     "pullRequests": 41,
     "issues": 11,
     "reviews": 1,
@@ -16,37 +16,37 @@
     {
       "name": "Python",
       "color": "#3572A5",
-      "percent": 63.8
+      "percent": 70
     },
     {
       "name": "TypeScript",
       "color": "#3178c6",
-      "percent": 16.2
+      "percent": 9.7
     },
     {
       "name": "HTML",
       "color": "#e34c26",
-      "percent": 8.6
+      "percent": 9.5
     },
     {
       "name": "CSS",
       "color": "#663399",
-      "percent": 7.9
+      "percent": 6.7
     },
     {
       "name": "JavaScript",
       "color": "#f1e05a",
-      "percent": 1.3
+      "percent": 1.6
     },
     {
       "name": "PLpgSQL",
       "color": "#336790",
-      "percent": 1.2
+      "percent": 1.3
     },
     {
       "name": "Other",
       "color": "#8b949e",
-      "percent": 1.1
+      "percent": 1.2
     }
   ],
   "repos": {
@@ -58,7 +58,7 @@
         "url": "https://github.com/subham-hq/portfolio",
         "language": "TypeScript",
         "stars": 2,
-        "updated": "2026-10-20T05:23:56Z"
+        "updated": "2026-12-08T20:05:30Z"
       },
       {
         "name": "orderflow",
@@ -103,6 +103,14 @@
     ],
     "recent": [
       {
+        "name": "portfolio",
+        "description": "Personal portfolio featuring projects, technical skills, experience, and contact information.",
+        "url": "https://github.com/subham-hq/portfolio",
+        "language": "TypeScript",
+        "stars": 2,
+        "updated": "2026-12-08T20:05:30Z"
+      },
+      {
         "name": "fastapi_blog",
         "description": "Tutorial Project on FastAPI",
         "url": "https://github.com/subham-hq/fastapi_blog",
@@ -117,14 +125,6 @@
         "language": "PLpgSQL",
         "stars": 0,
         "updated": "2026-11-15T18:24:06Z"
-      },
-      {
-        "name": "portfolio",
-        "description": "Personal portfolio featuring projects, technical skills, experience, and contact information.",
-        "url": "https://github.com/subham-hq/portfolio",
-        "language": "TypeScript",
-        "stars": 2,
-        "updated": "2026-10-20T05:23:56Z"
       },
       {
         "name": "orderflow",
@@ -153,12 +153,12 @@
     ]
   },
   "contributions": {
-    "total": 5303,
-    "lastYear": 5276,
+    "total": 5305,
+    "lastYear": 5271,
     "currentStreak": {
       "days": 1,
-      "start": "2026-12-07",
-      "end": "2026-12-07"
+      "start": "2026-12-09",
+      "end": "2026-12-09"
     },
     "longestStreak": {
       "days": 269,
@@ -166,11 +166,6 @@
       "end": "2026-08-31"
     },
     "calendar": [
-      {
-        "date": "2025-12-03",
-        "count": 2,
-        "level": 1
-      },
       {
         "date": "2025-12-04",
         "count": 0,
@@ -213,12 +208,12 @@
       },
       {
         "date": "2025-12-12",
-        "count": 8,
+        "count": 9,
         "level": 1
       },
       {
         "date": "2025-12-13",
-        "count": 14,
+        "count": 13,
         "level": 1
       },
       {
@@ -1103,22 +1098,22 @@
       },
       {
         "date": "2026-06-08",
-        "count": 34,
+        "count": 35,
         "level": 2
       },
       {
         "date": "2026-06-09",
-        "count": 58,
+        "count": 57,
         "level": 2
       },
       {
         "date": "2026-06-10",
-        "count": 71,
+        "count": 72,
         "level": 3
       },
       {
         "date": "2026-06-11",
-        "count": 34,
+        "count": 33,
         "level": 2
       },
       {
@@ -1128,12 +1123,12 @@
       },
       {
         "date": "2026-06-13",
-        "count": 13,
+        "count": 14,
         "level": 1
       },
       {
         "date": "2026-06-14",
-        "count": 7,
+        "count": 6,
         "level": 1
       },
       {
@@ -1443,12 +1438,12 @@
       },
       {
         "date": "2026-08-15",
-        "count": 2,
+        "count": 4,
         "level": 1
       },
       {
         "date": "2026-08-16",
-        "count": 5,
+        "count": 3,
         "level": 1
       },
       {
@@ -1503,12 +1498,12 @@
       },
       {
         "date": "2026-08-27",
-        "count": 2,
+        "count": 3,
         "level": 1
       },
       {
         "date": "2026-08-28",
-        "count": 2,
+        "count": 1,
         "level": 1
       },
       {
@@ -1543,12 +1538,12 @@
       },
       {
         "date": "2026-09-04",
-        "count": 2,
+        "count": 3,
         "level": 1
       },
       {
         "date": "2026-09-05",
-        "count": 14,
+        "count": 13,
         "level": 1
       },
       {
@@ -1623,17 +1618,17 @@
       },
       {
         "date": "2026-09-20",
-        "count": 32,
+        "count": 33,
         "level": 2
       },
       {
         "date": "2026-09-21",
-        "count": 109,
+        "count": 110,
         "level": 4
       },
       {
         "date": "2026-09-22",
-        "count": 24,
+        "count": 22,
         "level": 1
       },
       {
@@ -1688,12 +1683,12 @@
       },
       {
         "date": "2026-10-03",
-        "count": 53,
+        "count": 55,
         "level": 2
       },
       {
         "date": "2026-10-04",
-        "count": 5,
+        "count": 3,
         "level": 1
       },
       {
@@ -2020,6 +2015,11 @@
         "date": "2026-12-08",
         "count": 0,
         "level": 0
+      },
+      {
+        "date": "2026-12-09",
+        "count": 2,
+        "level": 1
       }
     ]
   }
