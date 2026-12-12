@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "generatedAt": "2026-12-11T20:59:00.582Z",
+  "generatedAt": "2026-12-12T19:45:05.222Z",
   "login": "subham-hq",
   "stats": {
     "followers": 526,
@@ -58,7 +58,7 @@
         "url": "https://github.com/subham-hq/portfolio",
         "language": "TypeScript",
         "stars": 2,
-        "updated": "2026-12-10T19:47:50Z"
+        "updated": "2026-12-11T20:59:03Z"
       },
       {
         "name": "orderflow",
@@ -108,7 +108,7 @@
         "url": "https://github.com/subham-hq/portfolio",
         "language": "TypeScript",
         "stars": 2,
-        "updated": "2026-12-10T19:47:50Z"
+        "updated": "2026-12-11T20:59:03Z"
       },
       {
         "name": "fastapi_blog",
@@ -154,7 +154,7 @@
   },
   "contributions": {
     "total": 5305,
-    "lastYear": 5261,
+    "lastYear": 5252,
     "currentStreak": {
       "days": 0,
       "start": null,
@@ -166,11 +166,6 @@
       "end": "2026-08-31"
     },
     "calendar": [
-      {
-        "date": "2025-12-06",
-        "count": 2,
-        "level": 1
-      },
       {
         "date": "2025-12-07",
         "count": 9,
@@ -2018,6 +2013,11 @@
       },
       {
         "date": "2026-12-11",
+        "count": 0,
+        "level": 0
+      },
+      {
+        "date": "2026-12-12",
         "count": 0,
         "level": 0
       }
