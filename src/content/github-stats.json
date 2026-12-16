@@ -1,9 +1,9 @@
 {
   "ok": true,
-  "generatedAt": "2026-12-16T00:27:49.719Z",
+  "generatedAt": "2026-12-16T15:27:03.234Z",
   "login": "subham-hq",
   "stats": {
-    "followers": 524,
+    "followers": 523,
     "publicRepos": 15,
     "stars": 61,
     "commits": 560,
@@ -58,7 +58,7 @@
         "url": "https://github.com/subham-hq/portfolio",
         "language": "TypeScript",
         "stars": 2,
-        "updated": "2026-12-14T21:01:27Z"
+        "updated": "2026-12-16T00:27:52Z"
       },
       {
         "name": "orderflow",
@@ -108,7 +108,7 @@
         "url": "https://github.com/subham-hq/portfolio",
         "language": "TypeScript",
         "stars": 2,
-        "updated": "2026-12-14T21:01:27Z"
+        "updated": "2026-12-16T00:27:52Z"
       },
       {
         "name": "fastapi_blog",
