@@ -135,7 +135,7 @@ export const timeline: TimelineEntry[] = [
       `used Python projects — ${mergedProjectNames} — each reviewed by core maintainers, ` +
       `with ${spell(openCount)} more in review.`,
     points: [
-      "Celery: fixed chords that raised TypeError on link options and, in a chain ending in a chord, made the worker mark a successful task FAILURE. 54 new test cases, 14 on a real Redis worker; released in 5.7.0.",
+      "Celery: fixed two chord bugs I reported. Chords raised TypeError on link options, and in a chain ending in a chord the worker marked a successful task FAILURE (released in 5.7.0). A failure in a chord nested in another chord's header ran the errback 0 to 3 times and often left the outer chord PENDING forever; it now fails the outer chord with one errback call.",
       "OpenTelemetry: closed a TLS verification bypass in the Prometheus remote-write exporter, and made instrumentation dependency checks report invalid library versions as conflicts instead of crashing — 49 of 50 instrumentations now load where 26 did.",
       "Strawberry GraphQL: fixed ListConnection returning every item for last: 0, bypassing the page-size limit; credited as remediation developer on security advisory GHSA-6qmf-pw9w-hgj4.",
       "Litestar: multipart part-limit violations now return 413, not 400, with regression tests and a breaking-change note.",

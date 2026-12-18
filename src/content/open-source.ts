@@ -10,7 +10,7 @@
  *   1. `state` is checked against GitHub, not against memory. A PR listed as
  *      merged that a reviewer opens and finds open is worse than omitting it —
  *      it invalidates everything else on the page. Open work is listed as open.
- *      Last checked: 8 December 2026.
+ *      Last checked: 18 December 2026.
  *   2. For merged work, `detail` states the defect, the fix, and why the
  *      distinction mattered. "Fixed a bug" is not a contribution record; it is
  *      a commit message. Open work gets one line — it has not earned more yet.
@@ -72,6 +72,27 @@ export const upstream: UpstreamProject[] = [
       "Distributed task queue for Python — the background-job layer under a large share of Python web services.",
     contributions: [
       {
+        number: 10784,
+        title: "Fail the outer chord when a chord nested in its header fails",
+        url: pr(CELERY, 10784),
+        state: "merged",
+        date: "2026-12-09",
+        detail:
+          "When a chord nested in another chord's header failed, the outcome depended on " +
+          "the shape and the result backend: the errback ran zero to three times, and on " +
+          "Redis and memcached the outer chord often stayed PENDING forever, so nothing " +
+          "reported the failure. The inner chord's failure now counts as a failed part of " +
+          "the outer chord, under the id of each task the outer chord joins, so the outer " +
+          "chord fails and its errback runs once. That retired a special case in " +
+          "link_error() that caused duplicate calls, and chord.set_immutable() no longer " +
+          "raises AttributeError after freeze(). A reviewer ran 26 failing nested shapes on " +
+          "Redis, PostgreSQL and memcached: 25 now give one errback call and a failed outer " +
+          "chord on all three (the 26th hangs on main as well), and the 11 new integration " +
+          "cases on a Redis worker all fail on main.",
+        closes: { label: "#10783", url: issue(CELERY, 10783) },
+        tags: ["Canvas", "Error handling", "Result backends", "Redis", "PostgreSQL"],
+      },
+      {
         number: 10778,
         title: "Give a chord's link and link_error options to its body only",
         url: pr(CELERY, 10778),
@@ -100,16 +121,6 @@ export const upstream: UpstreamProject[] = [
           "Integration tests",
           "Mutation testing",
         ],
-      },
-      {
-        number: 10784,
-        title: "Link errbacks to nested chords in a frozen chord header",
-        url: pr(CELERY, 10784),
-        state: "open",
-        date: "2026-10-03",
-        detail:
-          "A follow-up to #10778, for chords nested inside a frozen chord's header.",
-        tags: ["Canvas", "Error handling"],
       },
     ],
   },
@@ -477,7 +488,7 @@ export const reportedIssues: ReportedIssue[] = [
     title:
       "chain(..., chord).on_error() never calls the errback when the header contains a nested chord",
     url: issue(CELERY, 10783),
-    outcome: "Open",
+    outcome: "Fixed by my PR #10784",
   },
   {
     project: "KubeEdge Ianvs",

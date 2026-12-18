@@ -182,13 +182,13 @@ export const now = {
     },
     {
       key: "Last merged",
-      label: "Strawberry GraphQL #4646",
-      detail: "Relay page-size bypass · advisory GHSA-6qmf-pw9w-hgj4",
+      label: "Celery #10784",
+      detail: "A failed nested chord now fails the outer chord, with one errback call",
     },
     {
       key: "In review",
-      label: "Celery · SQLAlchemy · Litestar",
-      detail: "Nested-chord errbacks · TextualSelect mappings · mock repositories",
+      label: "SQLAlchemy · Litestar",
+      detail: "TextualSelect mappings · mock repositories",
     },
     {
       key: "Studying",
