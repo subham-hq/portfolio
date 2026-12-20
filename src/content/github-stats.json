@@ -1,12 +1,12 @@
 {
   "ok": true,
-  "generatedAt": "2026-12-19T10:06:49.598Z",
+  "generatedAt": "2026-12-20T10:12:55.609Z",
   "login": "subham-hq",
   "stats": {
     "followers": 523,
     "publicRepos": 15,
     "stars": 61,
-    "commits": 561,
+    "commits": 563,
     "pullRequests": 41,
     "issues": 11,
     "reviews": 1,
@@ -58,7 +58,7 @@
         "url": "https://github.com/subham-hq/portfolio",
         "language": "TypeScript",
         "stars": 2,
-        "updated": "2026-12-18T10:37:11Z"
+        "updated": "2026-12-19T10:06:51Z"
       },
       {
         "name": "orderflow",
@@ -90,7 +90,7 @@
         "url": "https://github.com/subham-hq/neetcode-submissions",
         "language": "Python",
         "stars": 2,
-        "updated": "2026-10-07T12:54:22Z"
+        "updated": "2026-12-20T08:44:46Z"
       },
       {
         "name": "c-programming-fundamental",
@@ -103,12 +103,20 @@
     ],
     "recent": [
       {
+        "name": "neetcode-submissions",
+        "description": "My NeetCode.io problem submissions",
+        "url": "https://github.com/subham-hq/neetcode-submissions",
+        "language": "Python",
+        "stars": 2,
+        "updated": "2026-12-20T08:44:46Z"
+      },
+      {
         "name": "portfolio",
         "description": "Personal portfolio featuring projects, technical skills, experience, and contact information.",
         "url": "https://github.com/subham-hq/portfolio",
         "language": "TypeScript",
         "stars": 2,
-        "updated": "2026-12-18T10:37:11Z"
+        "updated": "2026-12-19T10:06:51Z"
       },
       {
         "name": "fastapi_blog",
@@ -141,24 +149,16 @@
         "language": "Python",
         "stars": 1,
         "updated": "2026-10-17T02:43:47Z"
-      },
-      {
-        "name": "neetcode-submissions",
-        "description": "My NeetCode.io problem submissions",
-        "url": "https://github.com/subham-hq/neetcode-submissions",
-        "language": "Python",
-        "stars": 2,
-        "updated": "2026-10-07T12:54:22Z"
       }
     ]
   },
   "contributions": {
-    "total": 5307,
-    "lastYear": 5208,
+    "total": 5309,
+    "lastYear": 5209,
     "currentStreak": {
       "days": 1,
-      "start": "2026-12-18",
-      "end": "2026-12-18"
+      "start": "2026-12-20",
+      "end": "2026-12-20"
     },
     "longestStreak": {
       "days": 269,
@@ -166,11 +166,6 @@
       "end": "2026-08-31"
     },
     "calendar": [
-      {
-        "date": "2025-12-14",
-        "count": 4,
-        "level": 1
-      },
       {
         "date": "2025-12-15",
         "count": 4,
@@ -2020,6 +2015,11 @@
         "date": "2026-12-19",
         "count": 0,
         "level": 0
+      },
+      {
+        "date": "2026-12-20",
+        "count": 2,
+        "level": 1
       }
     ]
   }
