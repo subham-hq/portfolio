@@ -1,9 +1,9 @@
 {
   "ok": true,
-  "generatedAt": "2026-12-20T10:12:55.609Z",
+  "generatedAt": "2026-12-21T11:55:49.000Z",
   "login": "subham-hq",
   "stats": {
-    "followers": 523,
+    "followers": 522,
     "publicRepos": 15,
     "stars": 61,
     "commits": 563,
@@ -58,7 +58,7 @@
         "url": "https://github.com/subham-hq/portfolio",
         "language": "TypeScript",
         "stars": 2,
-        "updated": "2026-12-19T10:06:51Z"
+        "updated": "2026-12-20T10:12:57Z"
       },
       {
         "name": "orderflow",
@@ -103,20 +103,20 @@
     ],
     "recent": [
       {
+        "name": "portfolio",
+        "description": "Personal portfolio featuring projects, technical skills, experience, and contact information.",
+        "url": "https://github.com/subham-hq/portfolio",
+        "language": "TypeScript",
+        "stars": 2,
+        "updated": "2026-12-20T10:12:57Z"
+      },
+      {
         "name": "neetcode-submissions",
         "description": "My NeetCode.io problem submissions",
         "url": "https://github.com/subham-hq/neetcode-submissions",
         "language": "Python",
         "stars": 2,
         "updated": "2026-12-20T08:44:46Z"
-      },
-      {
-        "name": "portfolio",
-        "description": "Personal portfolio featuring projects, technical skills, experience, and contact information.",
-        "url": "https://github.com/subham-hq/portfolio",
-        "language": "TypeScript",
-        "stars": 2,
-        "updated": "2026-12-19T10:06:51Z"
       },
       {
         "name": "fastapi_blog",
@@ -154,7 +154,7 @@
   },
   "contributions": {
     "total": 5309,
-    "lastYear": 5209,
+    "lastYear": 5198,
     "currentStreak": {
       "days": 1,
       "start": "2026-12-20",
@@ -166,11 +166,6 @@
       "end": "2026-08-31"
     },
     "calendar": [
-      {
-        "date": "2025-12-15",
-        "count": 4,
-        "level": 1
-      },
       {
         "date": "2025-12-16",
         "count": 7,
@@ -2020,6 +2015,11 @@
         "date": "2026-12-20",
         "count": 2,
         "level": 1
+      },
+      {
+        "date": "2026-12-21",
+        "count": 0,
+        "level": 0
       }
     ]
   }
