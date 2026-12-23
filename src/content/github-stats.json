@@ -1,14 +1,14 @@
 {
   "ok": true,
-  "generatedAt": "2026-12-22T11:43:01.766Z",
+  "generatedAt": "2026-12-23T11:34:23.614Z",
   "login": "subham-hq",
   "stats": {
     "followers": 521,
     "publicRepos": 15,
     "stars": 61,
-    "commits": 563,
-    "pullRequests": 41,
-    "issues": 11,
+    "commits": 564,
+    "pullRequests": 43,
+    "issues": 12,
     "reviews": 1,
     "private": 4652
   },
@@ -16,12 +16,12 @@
     {
       "name": "Python",
       "color": "#3572A5",
-      "percent": 70
+      "percent": 70.2
     },
     {
       "name": "TypeScript",
       "color": "#3178c6",
-      "percent": 9.8
+      "percent": 9.5
     },
     {
       "name": "HTML",
@@ -58,7 +58,7 @@
         "url": "https://github.com/subham-hq/portfolio",
         "language": "TypeScript",
         "stars": 2,
-        "updated": "2026-12-21T11:55:51Z"
+        "updated": "2026-12-23T04:35:30Z"
       },
       {
         "name": "orderflow",
@@ -108,7 +108,7 @@
         "url": "https://github.com/subham-hq/portfolio",
         "language": "TypeScript",
         "stars": 2,
-        "updated": "2026-12-21T11:55:51Z"
+        "updated": "2026-12-23T04:35:30Z"
       },
       {
         "name": "neetcode-submissions",
@@ -153,12 +153,12 @@
     ]
   },
   "contributions": {
-    "total": 5309,
-    "lastYear": 5177,
+    "total": 5313,
+    "lastYear": 5143,
     "currentStreak": {
-      "days": 0,
-      "start": null,
-      "end": null
+      "days": 1,
+      "start": "2026-12-23",
+      "end": "2026-12-23"
     },
     "longestStreak": {
       "days": 269,
@@ -166,11 +166,6 @@
       "end": "2026-08-31"
     },
     "calendar": [
-      {
-        "date": "2025-12-17",
-        "count": 10,
-        "level": 1
-      },
       {
         "date": "2025-12-18",
         "count": 5,
@@ -2020,6 +2015,11 @@
         "date": "2026-12-22",
         "count": 0,
         "level": 0
+      },
+      {
+        "date": "2026-12-23",
+        "count": 4,
+        "level": 1
       }
     ]
   }
