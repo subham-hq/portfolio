@@ -4,7 +4,7 @@ import { emails, links, person } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "Terms",
-  description: `Terms of use for ${person.name}'s personal site.`,
+  description: `Terms of use for ${person.name}’s personal site.`,
   alternates: { canonical: "/terms" },
 };
 
@@ -17,6 +17,7 @@ export default function TermsPage() {
       />
 
       <Facts
+        ruled
         className="mt-10"
         items={[
           {

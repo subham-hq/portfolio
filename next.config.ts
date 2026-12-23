@@ -15,10 +15,9 @@ import type { NextConfig } from "next";
  *   · Every route is a file on a CDN edge, so there is no cold start and no
  *     server to keep patched.
  *
- * What this costs, stated plainly: no ISR, no Server Actions, no on-demand
- * image optimisation. Each is handled below or in the component that needed
- * it. GitHub data is fetched at build time rather than hourly — rebuild to
- * refresh it, or wire a scheduled deploy hook.
+ * What this costs: no ISR, no Server Actions, no on-demand image optimisation.
+ * Each is handled below or in the component that needed it. GitHub data is read
+ * at build time, and a daily workflow (refresh-stats.yml) keeps it current.
  *
  * Headers and redirects cannot be expressed here in export mode; they live in
  * public/_headers and public/_redirects, which Cloudflare Pages reads directly.

@@ -5,10 +5,12 @@ import {
   DashList,
   ExternalLink,
   Facts,
+  Inline,
   Meta,
   Prose,
   Row,
   Section,
+  Topic,
 } from "@/components/primitives";
 import {
   academicRecord,
@@ -17,23 +19,17 @@ import {
   languages,
   recognition,
   skills,
-  type Depth,
 } from "@/content/records";
 import { approach, bio, now, person } from "@/content/site";
 import { formatMonth, formatRange } from "@/lib/utils";
 
 export const metadata: Metadata = {
   title: "About",
-  description: bio.short,
+  description:
+    `About ${person.name}: how I work, what I am working on now, skills, education and ` +
+    "certifications.",
   alternates: { canonical: "/about" },
 };
-
-/** Declared depth, defined once here and in the legend the reader sees. */
-const DEPTHS: { depth: Depth; label: string }[] = [
-  { depth: "core", label: "Core" },
-  { depth: "proficient", label: "Proficient" },
-  { depth: "working", label: "Working" },
-];
 
 export default function AboutPage() {
   const degree = educationHistory.find((e) => e.id === "bits");
@@ -60,12 +56,11 @@ export default function AboutPage() {
 
       {/* ── How I work ────────────────────────────────────────────────────── */}
       <Section title="How I work">
-        <p className="mb-6 font-medium">{approach.heading}</p>
         <div className="space-y-6">
-          {approach.items.map((item) => (
-            <Row key={item.title} aside={<span className="text-fg">{item.title}</span>}>
+          {approach.map((item) => (
+            <Topic key={item.title} title={item.title}>
               <p className="text-[0.9375rem] leading-relaxed text-muted">{item.body}</p>
-            </Row>
+            </Topic>
           ))}
         </div>
       </Section>
@@ -89,37 +84,15 @@ export default function AboutPage() {
 
       {/* ── Skills ────────────────────────────────────────────────────────── */}
       <Section id="skills" title="Skills">
-        <p className="mb-8 max-w-[38rem] text-[0.9375rem] leading-relaxed text-muted">
-          Depth is declared rather than drawn as a bar.{" "}
-          <span className="text-fg">Core</span>: I can defend design decisions in it under
-          questioning. <span className="text-fg">Proficient</span>: I build with it
-          unaided and know where I am weak. <span className="text-fg">Working</span>: I
-          get things done with the documentation open.
+        <p className="mb-6 max-w-[38rem] text-[0.9375rem] leading-relaxed text-muted">
+          Each list runs from what I know best to what I use with the documentation open.
         </p>
-        <div className="space-y-8">
-          {skills.map((group) => (
-            <Row key={group.group} aside={<span className="text-fg">{group.group}</span>}>
-              <p className="mb-2 text-sm text-faint">{group.note}</p>
-              <dl className="space-y-1.5">
-                {DEPTHS.map(({ depth, label }) => {
-                  const items = group.items.filter((i) => i.depth === depth);
-                  if (items.length === 0) return null;
-                  return (
-                    <div
-                      key={depth}
-                      className="grid grid-cols-[5.5rem_minmax(0,1fr)] gap-x-3"
-                    >
-                      <dt className="text-sm leading-relaxed text-faint">{label}</dt>
-                      <dd className="text-[0.9375rem] leading-relaxed">
-                        {items.map((i) => i.name).join(", ")}
-                      </dd>
-                    </div>
-                  );
-                })}
-              </dl>
-            </Row>
-          ))}
-        </div>
+        <Facts
+          items={skills.map((group) => ({
+            key: group.area,
+            value: group.items.join(", "),
+          }))}
+        />
       </Section>
 
       {/* ── Education ─────────────────────────────────────────────────────── */}
@@ -143,7 +116,7 @@ export default function AboutPage() {
             />
             {degree ? (
               <DashList
-                items={degree.points.filter((p) => !p.startsWith("CGPA"))}
+                items={degree.points}
                 className="mt-3 text-[0.9375rem] leading-relaxed text-muted"
               />
             ) : null}
@@ -160,9 +133,9 @@ export default function AboutPage() {
 
       {/* ── Certifications ────────────────────────────────────────────────── */}
       <Section id="certifications" title="Certifications">
-        <div className="space-y-4">
+        <div className="space-y-6">
           {credentials.map((c) => (
-            <Row key={c.title} aside={formatMonth(c.issued)}>
+            <Row key={c.title} aside={formatRange(c.issued, c.until ?? c.issued)}>
               <p className="text-[0.9375rem]">
                 {c.url ? (
                   <ExternalLink href={c.url} className="link">
@@ -175,10 +148,28 @@ export default function AboutPage() {
               <Meta
                 items={[
                   c.issuer,
-                  c.grade ? `Grade ${c.grade}` : null,
-                  !c.url && c.credentialId ? `Credential ID ${c.credentialId}` : null,
+                  c.credentialId ? `Credential ID ${c.credentialId}` : null,
                 ]}
               />
+              {c.courses ? (
+                <ul className="mt-2 space-y-1">
+                  {c.courses.map((course) => (
+                    <li
+                      key={course.url}
+                      className="flex items-baseline justify-between gap-4 text-[0.9375rem]"
+                    >
+                      <span>
+                        <ExternalLink href={course.url} className="link">
+                          {course.title}
+                        </ExternalLink>
+                      </span>
+                      <span className="text-sm text-faint tabular-nums">
+                        {course.grade}
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
             </Row>
           ))}
         </div>
@@ -204,7 +195,7 @@ export default function AboutPage() {
               </p>
               <Meta items={[r.by, r.ref]} />
               <p className="mt-1 text-[0.9375rem] leading-relaxed text-muted">
-                {r.detail}
+                <Inline text={r.detail} />
               </p>
             </Row>
           ))}

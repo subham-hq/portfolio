@@ -1,5 +1,6 @@
 import { Facts } from "@/components/primitives";
 import { formatSnapshotDate, snapshot as data } from "@/lib/github";
+import { formatMonth } from "@/lib/utils";
 
 /**
  * GitHub activity, rendered from the build-time snapshot.
@@ -11,19 +12,6 @@ import { formatSnapshotDate, snapshot as data } from "@/lib/github";
  */
 
 const nf = new Intl.NumberFormat("en-US");
-
-function formatSpan(start: string | null, end: string | null): string {
-  if (!start || !end) return "";
-  const opts: Intl.DateTimeFormatOptions = {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-    timeZone: "UTC",
-  };
-  const from = new Date(start).toLocaleDateString("en-GB", opts);
-  const to = new Date(end).toLocaleDateString("en-GB", opts);
-  return from === to ? from : `${from} – ${to}`;
-}
 
 export function GitHubFacts() {
   if (!data.ok) return null;
@@ -45,10 +33,6 @@ export function GitHubFacts() {
           key: "Languages",
           value: languages.map((l) => `${l.name} ${l.percent.toFixed(0)}%`).join(", "),
         },
-        {
-          key: "Longest streak",
-          value: `${nf.format(c.longestStreak.days)} days, ${formatSpan(c.longestStreak.start, c.longestStreak.end)}`,
-        },
       ]}
     />
   );
@@ -57,6 +41,8 @@ export function GitHubFacts() {
 const CELL = 10;
 const GAP = 3;
 const STEP = CELL + GAP;
+/** Room above the squares for the month labels. */
+const TOP = 18;
 /** Opacity of the text colour for each of GitHub's five levels. */
 const LEVEL_OPACITY = [0.08, 0.28, 0.5, 0.75, 1];
 
@@ -70,47 +56,42 @@ export function ContributionGraph() {
   const offset = new Date(`${first.date}T00:00:00Z`).getUTCDay();
   const columns = Math.ceil((offset + days.length) / 7);
   const width = columns * STEP - GAP;
-  const height = 7 * STEP - GAP + 16;
+  const height = 7 * STEP - GAP + TOP;
 
-  // Month labels at least three columns apart, so short months never collide.
-  const months: { label: string; x: number }[] = [];
-  let lastMonth = "";
-  let lastColumn = Number.NEGATIVE_INFINITY;
-  days.forEach((day, i) => {
+  // Each month is labelled above the week it starts in. The year opens and
+  // closes on a part month, so a label needs three clear columns after it:
+  // that drops the stub, not the full month beside it.
+  const starts = days.flatMap((day, i) => {
     const month = day.date.slice(0, 7);
-    if (month === lastMonth) return;
-    lastMonth = month;
-    const column = Math.floor((i + offset) / 7);
-    if (column - lastColumn < 3) return;
-    lastColumn = column;
-    months.push({
-      label: new Date(`${day.date}T00:00:00Z`).toLocaleDateString("en-GB", {
-        month: "short",
-        timeZone: "UTC",
-      }),
-      x: column * STEP,
-    });
+    return month === days[i - 1]?.date.slice(0, 7)
+      ? []
+      : [{ month, column: Math.floor((i + offset) / 7) }];
   });
+  const months = starts.filter(
+    ({ column }, i) => (starts[i + 1]?.column ?? columns) - column >= 3,
+  );
 
   const total = nf.format(data.contributions.lastYear ?? data.contributions.total);
 
   return (
     <figure className="m-0">
-      <div className="overflow-x-auto">
+      {/* Right-to-left, so that where the graph is wider than the screen it opens
+          on the latest weeks and scrolls back in time. */}
+      <div className="overflow-x-auto [direction:rtl]">
         <svg
           viewBox={`0 0 ${width} ${height}`}
-          className="h-auto w-full min-w-[36rem]"
+          className="h-auto w-full min-w-[36rem] [direction:ltr]"
           role="img"
           aria-label={`${total} contributions in the last year, shown as one square per day.`}
         >
-          {months.map((month) => (
+          {months.map(({ month, column }) => (
             <text
-              key={`${month.label}-${month.x}`}
-              x={month.x}
-              y={9}
-              style={{ fill: "var(--faint)", fontSize: 9 }}
+              key={month}
+              x={column * STEP}
+              y={10}
+              style={{ fill: "var(--faint)", fontSize: 11 }}
             >
-              {month.label}
+              {formatMonth(month).slice(0, 3)}
             </text>
           ))}
           {days.map((day, i) => {
@@ -119,7 +100,7 @@ export function ContributionGraph() {
               <rect
                 key={day.date}
                 x={Math.floor(index / 7) * STEP}
-                y={(index % 7) * STEP + 16}
+                y={(index % 7) * STEP + TOP}
                 width={CELL}
                 height={CELL}
                 rx={2}

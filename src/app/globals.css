@@ -3,12 +3,13 @@
 /*
  * DESIGN SYSTEM
  *
- * The site is a document: one column, one typeface, black on white (or the
+ * The site is a document: one column, one text typeface, black on white (or the
  * reverse), with hairlines for structure. Nothing moves except colour on hover.
  *
  *   Type     Inter, at a handful of sizes. Hierarchy comes from weight and
- *            colour more than size.
- *   Colour   Five neutrals and an error red. No accent colour: links are
+ *            colour more than size. Identifiers are set in the platform's
+ *            monospace.
+ *   Colour   Neutral greys and an error red. No accent colour: links are
  *            underlined text, and emphasis is weight.
  *   Layout   A 44rem column. Most content sits on a two-column row: a narrow
  *            aside for dates and keys, a wide column for the content.
@@ -75,7 +76,7 @@
 /* No stored choice: follow the system. Repeats the block above because CSS
    has no way to share a set of declarations between two selectors that live
    in different conditions. */
-@media (prefers-color-scheme: dark) {
+@media screen and (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
     color-scheme: dark;
     --bg: #0b0b0b;
@@ -107,6 +108,7 @@
     font-family: var(--font-sans);
     font-size: 1rem;
     line-height: 1.625;
+    overflow-wrap: break-word;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
@@ -135,8 +137,22 @@
   p,
   li,
   dd,
+  td,
   figcaption {
     text-wrap: pretty;
+  }
+
+  /* Identifiers in running text. Monospace faces look larger than Inter at the
+     same size, so they are set slightly smaller to match. */
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.875em;
+  }
+
+  /* The phrase a point leads with. */
+  strong {
+    font-weight: 500;
+    color: var(--fg);
   }
 
   [id] {
@@ -204,26 +220,27 @@
     color: var(--faint);
   }
 
-  /* The theme toggle draws both icons and the stylesheet shows one, so the
-     server-rendered button can never disagree with the theme in use. */
-  .icon-sun {
+  /* For things drawn once per theme: the toggle's icons, a screenshot. Both
+     are in the markup and the stylesheet shows one, so server-rendered HTML
+     can never disagree with the theme in use. */
+  .dark-only {
     display: none;
   }
 
-  :root[data-theme="dark"] .icon-sun {
+  :root[data-theme="dark"] .dark-only {
     display: block;
   }
 
-  :root[data-theme="dark"] .icon-moon {
+  :root[data-theme="dark"] .light-only {
     display: none;
   }
 
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme="light"]) .icon-sun {
+  @media screen and (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) .dark-only {
       display: block;
     }
 
-    :root:not([data-theme="light"]) .icon-moon {
+    :root:not([data-theme="light"]) .light-only {
       display: none;
     }
   }
@@ -255,8 +272,13 @@
     --rule-strong: #bbbbbb;
   }
 
-  .no-print {
+  .no-print,
+  .dark-only {
     display: none !important;
+  }
+
+  .light-only {
+    display: block !important;
   }
 
   body {

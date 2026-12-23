@@ -1,16 +1,24 @@
 import type { Metadata } from "next";
 import { ContributionGraph, GitHubFacts } from "@/components/GitHubActivity";
-import { ExternalLink, Meta, PageHeader, Row, Section } from "@/components/primitives";
+import {
+  ExternalLink,
+  Meta,
+  PageHeader,
+  Prose,
+  Row,
+  Section,
+  Topic,
+} from "@/components/primitives";
 import {
   mergedCount,
   mergedProjectCount,
   mergedProjectNames,
   mergedProjects,
   openCount,
+  openProjects,
   reportedIssues,
   spell,
-  upstream,
-  type Contribution,
+  type MergedContribution,
 } from "@/content/open-source";
 import { githubUser, links } from "@/content/site";
 import { formatDay } from "@/lib/utils";
@@ -18,17 +26,12 @@ import { formatDay } from "@/lib/utils";
 export const metadata: Metadata = {
   title: "Open source",
   description:
-    `Upstream contributions by Subham Bhattacharya — ${mergedCount} merged pull requests ` +
-    `in ${mergedProjectNames}, ${openCount} more in review.`,
+    `${spell(mergedCount, true)} pull requests merged into ${mergedProjectNames}, and ` +
+    `${openCount} more in review: what was wrong, the fix and the evidence.`,
   alternates: { canonical: "/open-source" },
 };
 
-/**
- * Merged work first, each with the defect, the fix and why it mattered. Open
- * pull requests are listed separately and never counted with merged ones:
- * overstating by one row would cost the credibility of every other row.
- */
-function MergedEntry({ contribution: c }: { contribution: Contribution }) {
+function MergedEntry({ contribution: c }: { contribution: MergedContribution }) {
   return (
     <Row aside={formatDay(c.date)}>
       <h4 className="font-medium">
@@ -40,12 +43,9 @@ function MergedEntry({ contribution: c }: { contribution: Contribution }) {
         items={[
           `#${c.number}`,
           c.closes ? (
-            <span key="closes">
-              Closes{" "}
-              <ExternalLink href={c.closes.url} className="link">
-                {c.closes.label}
-              </ExternalLink>
-            </span>
+            <ExternalLink key="closes" href={c.closes.url} className="link">
+              {`Closes ${c.closes.label}`}
+            </ExternalLink>
           ) : null,
           c.release ? (
             <ExternalLink key="release" href={c.release.url} className="link">
@@ -59,25 +59,44 @@ function MergedEntry({ contribution: c }: { contribution: Contribution }) {
           ) : null,
         ]}
       />
-      <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">{c.detail}</p>
-      <Meta className="mt-2" items={c.tags} />
+      <Prose
+        paragraphs={c.detail}
+        className="mt-2 text-[0.9375rem] leading-relaxed text-muted"
+      />
     </Row>
   );
 }
 
-export default function OpenSourcePage() {
-  const inReview = upstream
-    .map((p) => ({ ...p, open: p.contributions.filter((c) => c.state === "open") }))
-    .filter((p) => p.open.length > 0);
+/** Pull requests or issues listed by title, each with a note on where it stands. */
+function TitleList({
+  items,
+}: {
+  items: { number: number; title: string; url: string; note: string }[];
+}) {
+  return (
+    <ul className="space-y-4">
+      {items.map((item) => (
+        <li key={item.number}>
+          <ExternalLink href={item.url} className="link text-[0.9375rem]">
+            {item.title}
+          </ExternalLink>
+          <Meta items={[`#${item.number}`, item.note]} />
+        </li>
+      ))}
+    </ul>
+  );
+}
 
+/** Merged work first, explained. Open work is listed apart from it, by title. */
+export default function OpenSourcePage() {
   return (
     <div className="page">
       <PageHeader
         title="Open source"
         lede={
           `${spell(mergedCount, true)} pull requests merged into ${mergedProjectNames}, and ` +
-          `${openCount} more in review. Each merged change below says what was wrong, what ` +
-          "changed, and why it mattered."
+          `${openCount} more in review. Each merged change below says what was wrong, then ` +
+          "what fixed it."
         }
       />
 
@@ -100,12 +119,10 @@ export default function OpenSourcePage() {
               <p className="mt-1 max-w-[38rem] text-[0.9375rem] leading-relaxed text-muted">
                 {project.blurb}
               </p>
-              <div className="mt-6 space-y-8">
-                {project.contributions
-                  .filter((c) => c.state === "merged")
-                  .map((c) => (
-                    <MergedEntry key={c.number} contribution={c} />
-                  ))}
+              <div className="mt-6 space-y-10">
+                {project.contributions.map((c) => (
+                  <MergedEntry key={c.number} contribution={c} />
+                ))}
               </div>
             </div>
           ))}
@@ -116,39 +133,26 @@ export default function OpenSourcePage() {
         title="In review"
         action={<span className="text-sm text-faint">{openCount} open</span>}
       >
-        <p className="mb-6 max-w-[38rem] text-[0.9375rem] leading-relaxed text-muted">
-          Open pull requests, listed so the record is complete. None of them count toward
-          the figures above until a maintainer merges them.
-        </p>
-        <div className="space-y-6">
-          {inReview.map((project) => (
-            <Row key={project.id} aside={<span className="text-fg">{project.name}</span>}>
-              <ul className="space-y-1.5">
-                {project.open.map((c) => (
-                  <li key={c.number} className="text-[0.9375rem] leading-relaxed">
-                    <ExternalLink href={c.url} className="link">
-                      {c.title}
-                    </ExternalLink>{" "}
-                    <span className="text-sm whitespace-nowrap text-faint">
-                      #{c.number} · opened {formatDay(c.date)}
-                    </span>
-                  </li>
-                ))}
-              </ul>
-            </Row>
+        <div className="space-y-8">
+          {openProjects.map((project) => (
+            <Topic key={project.id} title={project.name}>
+              <TitleList
+                items={project.contributions.map((c) => ({
+                  ...c,
+                  note: `opened ${formatDay(c.date)}`,
+                }))}
+              />
+            </Topic>
           ))}
         </div>
       </Section>
 
       <Section title="Issues reported">
-        <div className="space-y-5">
-          {reportedIssues.map((issue) => (
-            <Row key={`${issue.project}-${issue.number}`} aside={issue.project}>
-              <ExternalLink href={issue.url} className="link text-[0.9375rem]">
-                {issue.title}
-              </ExternalLink>
-              <Meta items={[`#${issue.number}`, issue.outcome]} />
-            </Row>
+        <div className="space-y-8">
+          {reportedIssues.map(({ project, issues }) => (
+            <Topic key={project} title={project}>
+              <TitleList items={issues.map((i) => ({ ...i, note: i.outcome }))} />
+            </Topic>
           ))}
         </div>
       </Section>

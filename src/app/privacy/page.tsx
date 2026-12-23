@@ -4,7 +4,7 @@ import { emails, links, person } from "@/content/site";
 
 export const metadata: Metadata = {
   title: "Privacy",
-  description: `How ${person.name}'s site handles visitor data. Short version: barely at all.`,
+  description: `How ${person.name}’s site handles visitor data. Short version: barely at all.`,
   alternates: { canonical: "/privacy" },
 };
 
@@ -17,6 +17,7 @@ export default function PrivacyPage() {
       />
 
       <Facts
+        ruled
         className="mt-10"
         items={[
           { key: "Cookies", value: "None. The site sets no cookies of any kind." },
@@ -29,8 +30,8 @@ export default function PrivacyPage() {
           {
             key: "Theme",
             value:
-              "The site follows your system's light or dark setting. If you override it " +
-              "with the toggle, the choice is kept in your browser's localStorage and " +
+              "The site follows your system’s light or dark setting. If you override it " +
+              "with the toggle, the choice is kept in your browser’s local storage and " +
               "never leaves your device.",
           },
           {
@@ -49,7 +50,7 @@ export default function PrivacyPage() {
           {
             key: "Videos",
             value:
-              "Project videos come from YouTube's privacy-enhanced domain and load only " +
+              "Project videos come from YouTube’s privacy-enhanced domain and load only " +
               "when you press play. Until then your browser makes no request to YouTube.",
           },
           {
@@ -88,7 +89,7 @@ export default function PrivacyPage() {
             and I will delete it. No form and no verification.
           </p>
           <p>
-            Any change to this policy will appear on this page. The site&apos;s{" "}
+            Any change to this policy will appear on this page. The site’s{" "}
             <a
               href={links.source}
               target="_blank"

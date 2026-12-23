@@ -1,31 +1,13 @@
 # Deploying
 
-The build produces a **static export** — plain HTML, CSS, JS and images in
-`out/`. There is no server, no adapter and no runtime.
+The build produces a **static export**: plain HTML, CSS, JS and images in `out/`.
+There is no server, no adapter and no runtime.
 
 ---
 
 ## Cloudflare Pages
 
-### The one thing that has been failing
-
-Both failed builds ran this:
-
-```
-Executing user command: npx @cloudflare/next-on-pages@1
-npm error code ERESOLVE
-```
-
-`@cloudflare/next-on-pages` is **deprecated**. Cloudflare's own npm page says to
-stop using it, and its peer dependency range no longer resolves against current
-wrangler — so it cannot install, and the build dies before it reaches any of
-this project's code.
-
-That command is stored in the **Pages project settings**, not in this
-repository. Nothing committed here can override it. It gets set automatically
-if you pick the **Next.js** framework preset when creating the project.
-
-### Correct settings
+### Build settings
 
 Pages project → **Settings** → **Build & deployments** → **Build configuration**
 → *Edit*:
@@ -37,8 +19,11 @@ Pages project → **Settings** → **Build & deployments** → **Build configura
 | Build output directory | `out` |
 | Root directory | *(blank)* |
 
-**Delete whatever is in "Build command" first.** If it still reads
-`npx @cloudflare/next-on-pages@1`, the next build will fail exactly as before.
+**Do not pick the Next.js preset.** It sets the build command to
+`npx @cloudflare/next-on-pages@1`, which is deprecated and fails to install with
+`ERESOLVE`. The command is stored in the Pages project, not in this repository, so
+nothing committed here can override it. If a build fails that way, replace the
+command as above.
 
 Then **Settings → Variables and Secrets** → add:
 
@@ -49,9 +34,9 @@ Then **Settings → Variables and Secrets** → add:
 Save, then **Deployments → Retry deployment**. Changing build settings does not
 trigger a rebuild on its own.
 
-### If it still will not behave
+### Deploying without the Git integration
 
-Skip the Git integration entirely and upload the built folder yourself:
+Build locally and upload the folder:
 
 ```bash
 npm install
@@ -59,9 +44,7 @@ npm run build
 npx wrangler pages deploy out --project-name=personal-website
 ```
 
-This uses no build command, no framework preset and no adapter. It uploads the
-finished files directly. If the dashboard build is fighting you, this always
-works.
+This uses no build command, no framework preset and no adapter.
 
 ### Custom domain
 
@@ -76,7 +59,7 @@ created for you. Add `www` as a second domain if you want it to redirect.
 The GitHub figures and the contribution graph on /open-source come from
 `src/content/github-stats.json`. The **Refresh GitHub stats** workflow updates
 it every morning (09:47 IST) and commits it, and that commit triggers the
-Cloudflare Pages build — no deploy hook or secret needed.
+Cloudflare Pages build. No deploy hook or secret is needed.
 
 - Run it now: GitHub → **Actions** → **Refresh GitHub stats** → **Run workflow**.
 - If the stats look stale, check that workflow's last run first.
@@ -94,9 +77,9 @@ Import the repository. Everything is detected automatically. Set
 
 ## Anywhere else
 
-`npm run build` writes `out/`. Upload that folder to any static host — Netlify,
-GitHub Pages, S3, nginx. `public/_headers` and `public/_redirects` are
-Cloudflare-specific and are simply ignored elsewhere.
+`npm run build` writes `out/`. Upload that folder to any static host: Netlify,
+GitHub Pages, S3, nginx. `public/_headers` and `public/_redirects` are read by
+Cloudflare Pages; elsewhere, set the same headers in the host's own way.
 
 ## Local preview of the real output
 

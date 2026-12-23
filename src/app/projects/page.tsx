@@ -1,14 +1,13 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { ExternalLink, Meta, PageHeader, Row, Section } from "@/components/primitives";
-import { studyProjects, systemProjects } from "@/content/projects";
+import { STATUS_LABEL, studyProjects, systemProjects } from "@/content/projects";
 
 export const metadata: Metadata = {
   title: "Projects",
   description:
-    "Backend projects by Subham Bhattacharya — a live multi-tenant ordering SaaS, an " +
-    "email threat detection service, an async crawler, and the study repositories " +
-    "underneath them.",
+    "Backend projects: a multi-tenant ordering SaaS, an email threat detection service " +
+    "and an async crawler, each with its problem, approach and trade-offs.",
   alternates: { canonical: "/projects" },
 };
 
@@ -18,10 +17,14 @@ export default function ProjectsPage() {
       <PageHeader
         title="Projects"
         lede={
-          "Systems I designed and can defend in detail, each with a write-up of the " +
-          "problem, the approach and the trade-offs. Below them, the study repositories: " +
-          "deliberate practice, labelled as such. Work for my employer is private and " +
-          "described on the experience page."
+          <>
+            Each system comes with a write-up of its problem, approach and trade-offs.
+            Work for my employer is private, so it is described under{" "}
+            <Link href="/experience" className="link text-fg">
+              Experience
+            </Link>
+            .
+          </>
         }
       />
 
@@ -41,7 +44,7 @@ export default function ProjectsPage() {
                 <Meta className="mt-1" items={project.stack.slice(0, 5)} />
                 <Meta
                   items={[
-                    project.status === "active" ? "In progress" : "Shipped",
+                    STATUS_LABEL[project.status],
                     project.statusNote,
                     project.live ? (
                       <ExternalLink key="live" href={project.live} className="link">
@@ -78,13 +81,9 @@ export default function ProjectsPage() {
                 <p className="mt-1 text-[0.9375rem] leading-relaxed text-muted">
                   {project.summary}
                 </p>
-                <Meta
-                  className="mt-1"
-                  items={[
-                    ...project.stack.slice(0, 4),
-                    project.status === "archived" ? "Archived" : null,
-                  ]}
-                />
+                {project.status === "archived" ? (
+                  <Meta items={[STATUS_LABEL.archived]} />
+                ) : null}
               </Row>
             </li>
           ))}

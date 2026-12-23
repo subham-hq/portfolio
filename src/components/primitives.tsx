@@ -7,6 +7,30 @@ import { cx } from "@/lib/utils";
  * nothing of its own, which is what keeps the site consistent.
  */
 
+/* ──────────────────────────────────────────────────────── inline markup ── */
+
+/**
+ * Renders the two bits of markup a content string may use: `code` for
+ * identifiers, and **bold** for the phrase a point leads with.
+ */
+export function Inline({ text }: { text: string }): ReactNode {
+  return text.split(/(`[^`]+`|\*\*.+?\*\*)/).map((part, i) => {
+    if (part.startsWith("`")) return <code key={i}>{part.slice(1, -1)}</code>;
+    if (part.startsWith("**")) {
+      return (
+        <strong key={i}>
+          <Inline text={part.slice(2, -2)} />
+        </strong>
+      );
+    }
+    return part;
+  });
+}
+
+/** Strings go through the markup above; anything else is already rendered. */
+const render = (node: ReactNode): ReactNode =>
+  typeof node === "string" ? <Inline text={node} /> : node;
+
 /* ─────────────────────────────────────────────────────────────── arrows ── */
 
 const ARROWS = {
@@ -46,21 +70,32 @@ export function Arrow({
 
 /* ──────────────────────────────────────────────────────────────── links ── */
 
-/** Opens in a new tab and says so with ↗. Every page uses this for anything
- *  off-site, so external links look the same everywhere. */
+/**
+ * Opens in a new tab and says so with ↗. Every page uses this for anything
+ * off-site, so external links look the same everywhere.
+ *
+ * The last word and the arrow are kept on one line, so the arrow can never
+ * wrap onto a line by itself. Inline code counts as one word.
+ */
 export function ExternalLink({
   href,
   children,
   className,
 }: {
   href: string;
-  children: ReactNode;
+  children: string;
   className?: string;
 }) {
+  const lastWord = children.match(/(?:`[^`]*`|[^\s`])+/g)?.at(-1) ?? "";
+  const rest = children.slice(0, children.length - lastWord.length);
+
   return (
     <a href={href} target="_blank" rel="noreferrer noopener" className={className}>
-      {children}
-      <Arrow direction="up-right" className="ml-0.5 text-faint" />
+      <Inline text={rest} />
+      <span className="whitespace-nowrap">
+        <Inline text={lastWord} />
+        <Arrow direction="up-right" className="ml-0.5 text-faint" />
+      </span>
     </a>
   );
 }
@@ -160,7 +195,7 @@ export function Section({
   return (
     <section id={id} className={cx("mt-14 sm:mt-20", className)}>
       <div className="mb-6 flex items-baseline justify-between gap-4 border-b border-rule pb-2.5">
-        <h2 className="text-[0.9375rem] font-semibold">{title}</h2>
+        <h2 className="text-[1.0625rem] font-semibold tracking-[-0.011em]">{title}</h2>
         {action ? <div className="shrink-0">{action}</div> : null}
       </div>
       {children}
@@ -168,11 +203,11 @@ export function Section({
   );
 }
 
-/**
- * The two-column row: a narrow aside (a date, a key) and the content. Stacks
- * below 640px. Baseline-aligned, so the aside sits level with the first line
- * of the content whatever their sizes.
- */
+/** The two columns every row on the site shares. One column below 640px, and
+ *  baseline-aligned, so the aside sits level with the content's first line. */
+const COLUMNS = "grid gap-x-6 sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:items-baseline";
+
+/** A narrow aside (a date, a key) and the content beside it. */
 export function Row({
   aside,
   children,
@@ -183,38 +218,51 @@ export function Row({
   className?: string;
 }) {
   return (
-    <div
-      className={cx(
-        "grid gap-x-6 gap-y-0.5 sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:items-baseline",
-        className,
-      )}
-    >
+    <div className={cx(COLUMNS, "gap-y-0.5", className)}>
       <div className="text-sm text-faint tabular-nums">{aside}</div>
       <div className="min-w-0">{children}</div>
     </div>
   );
 }
 
-/** Key–value pairs: specifications, facts, policies. */
+/** A row led by a heading: an area of a job, a part of a case study. */
+export function Topic({ title, children }: { title: string; children: ReactNode }) {
+  return (
+    <div className={cx(COLUMNS, "gap-y-2")}>
+      <h3 className="text-[0.9375rem] leading-snug font-medium">{title}</h3>
+      <div className="min-w-0">{children}</div>
+    </div>
+  );
+}
+
+/**
+ * Key–value pairs: specifications, facts, policies. Under a section title the
+ * title's own hairline is the top edge. `ruled` closes the table with one
+ * above and below, for a page that opens with it.
+ */
 export function Facts({
   items,
+  ruled,
   className,
 }: {
   items: readonly { key: string; value: ReactNode }[];
+  ruled?: boolean;
   className?: string;
 }) {
   return (
-    <dl className={cx("border-y border-rule", className)}>
+    <dl className={cx(ruled && "border-y border-rule", className)}>
       {items.map((item, i) => (
         <div
           key={item.key}
           className={cx(
-            "grid gap-x-6 gap-y-0.5 py-3 sm:grid-cols-[9.5rem_minmax(0,1fr)] sm:items-baseline",
+            COLUMNS,
+            "gap-y-0.5 py-3",
+            !ruled && "first:pt-0 last:pb-0",
             i > 0 && "border-t border-rule",
           )}
         >
           <dt className="text-sm text-faint">{item.key}</dt>
-          <dd className="text-[0.9375rem] leading-relaxed">{item.value}</dd>
+          <dd className="text-[0.9375rem] leading-relaxed">{render(item.value)}</dd>
         </div>
       ))}
     </dl>
@@ -235,7 +283,7 @@ export function Meta({ items, className }: { items: ReactNode[]; className?: str
     <p className={cx("text-sm leading-6 text-faint", className)}>
       {present.map((item, i) => (
         <Fragment key={i}>
-          {item}
+          {render(item)}
           {i < present.length - 1 ? " · " : null}
         </Fragment>
       ))}
@@ -247,13 +295,15 @@ export function DashList({
   items,
   className,
 }: {
-  items: readonly ReactNode[];
+  items: readonly string[];
   className?: string;
 }) {
   return (
     <ul className={cx("dash-list", className)}>
-      {items.map((item, i) => (
-        <li key={i}>{item}</li>
+      {items.map((item) => (
+        <li key={item}>
+          <Inline text={item} />
+        </li>
       ))}
     </ul>
   );
@@ -269,7 +319,9 @@ export function Prose({
   return (
     <div className={cx("prose", className)}>
       {paragraphs.map((p) => (
-        <p key={p.slice(0, 48)}>{p}</p>
+        <p key={p}>
+          <Inline text={p} />
+        </p>
       ))}
     </div>
   );

@@ -1,11 +1,26 @@
 import type { Metadata } from "next";
+import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { Fragment } from "react";
 
 import { StateMachine } from "@/components/StateMachine";
 import { VideoEmbed } from "@/components/VideoEmbed";
-import { Arrow, Button, Facts, Meta, Prose, Section } from "@/components/primitives";
-import { getProject, systemProjects } from "@/content/projects";
+import {
+  Arrow,
+  Button,
+  Facts,
+  Meta,
+  Prose,
+  Section,
+  Topic,
+} from "@/components/primitives";
+import {
+  getProject,
+  STATUS_LABEL,
+  systemProjects,
+  type ProjectScreenshot,
+} from "@/content/projects";
 
 type Params = { params: Promise<{ slug: string }> };
 
@@ -32,6 +47,26 @@ export async function generateMetadata({ params }: Params): Promise<Metadata> {
   };
 }
 
+/** The capture that matches the reader's theme. The other one is not displayed,
+ *  so with lazy loading it is never downloaded. */
+function Screenshot({ shot }: { shot: ProjectScreenshot }) {
+  return (
+    <figure className="mt-10">
+      {(["light", "dark"] as const).map((theme) => (
+        <Image
+          key={theme}
+          src={shot[theme]}
+          alt={shot.alt}
+          width={shot.width}
+          height={shot.height}
+          className={`${theme}-only h-auto w-full rounded-lg border border-rule`}
+        />
+      ))}
+      <figcaption className="mt-3 text-sm text-faint">{shot.caption}</figcaption>
+    </figure>
+  );
+}
+
 export default async function ProjectPage({ params }: Params) {
   const { slug } = await params;
   const project = getProject(slug);
@@ -43,7 +78,6 @@ export default async function ProjectPage({ params }: Params) {
   const links = [
     project.live ? { label: "Live", href: project.live } : null,
     project.repo ? { label: "Source", href: project.repo } : null,
-    project.video ? null : project.demo ? { label: "Demo", href: project.demo } : null,
     ...(project.links ?? []),
   ].filter((l): l is { label: string; href: string } => l !== null);
 
@@ -58,18 +92,20 @@ export default async function ProjectPage({ params }: Params) {
           Projects
         </Link>
         <h1 className="mt-6 text-[1.75rem] leading-[1.15] font-semibold tracking-[-0.022em] sm:text-[2rem]">
-          {project.name}
+          {/* A domain name is one long word; let it break before the dot. */}
+          {project.name.split(/(?=\.)/).map((part) => (
+            <Fragment key={part}>
+              <wbr />
+              {part}
+            </Fragment>
+          ))}
         </h1>
         <p className="mt-3 max-w-[38rem] text-[1.0625rem] leading-relaxed text-muted">
           {project.summary}
         </p>
         <Meta
           className="mt-3"
-          items={[
-            project.year,
-            project.status === "active" ? "In progress" : "Shipped",
-            project.statusNote,
-          ]}
+          items={[project.year, STATUS_LABEL[project.status], project.statusNote]}
         />
 
         {links.length > 0 ? (
@@ -86,20 +122,16 @@ export default async function ProjectPage({ params }: Params) {
             ))}
           </div>
         ) : null}
-        {!project.repo && project.repoNote ? (
-          <p className="mt-4 text-sm text-faint">{project.repoNote}</p>
-        ) : null}
+        {project.note ? <p className="mt-4 text-sm text-faint">{project.note}</p> : null}
       </header>
 
       <Prose paragraphs={[project.overview]} className="mt-10 max-w-[40rem]" />
 
+      {project.screenshot ? <Screenshot shot={project.screenshot} /> : null}
+
       {project.video ? (
         <Section title="Demo">
-          <VideoEmbed
-            id={project.video.id}
-            title={project.video.title}
-            caption={project.video.caption}
-          />
+          <VideoEmbed id={project.video.id} title={project.video.title} />
         </Section>
       ) : null}
 
@@ -119,11 +151,15 @@ export default async function ProjectPage({ params }: Params) {
         </Section>
       ) : null}
 
-      {project.sections.map((section) => (
-        <Section key={section.heading} title={section.heading}>
-          <Prose paragraphs={section.body} className="max-w-[40rem]" />
-        </Section>
-      ))}
+      <Section title="Case study">
+        <div className="space-y-12">
+          {project.sections.map((section) => (
+            <Topic key={section.heading} title={section.heading}>
+              <Prose paragraphs={section.body} />
+            </Topic>
+          ))}
+        </div>
+      </Section>
 
       {next && next.slug !== project.slug ? (
         <nav

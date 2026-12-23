@@ -1,7 +1,7 @@
 import { Inter } from "next/font/google";
 
 /**
- * One family for everything. Inter is built for screens, has true tabular
+ * One family for all text. Inter is built for screens, has true tabular
  * figures for dates and numbers, and stays neutral at every size. That suits a
  * site whose job is to be read, not looked at.
  *
@@ -10,8 +10,8 @@ import { Inter } from "next/font/google";
  * If Google Fonts is unreachable the build fails loudly rather than shipping a
  * fallback-rendered site.
  *
- * Code uses the platform's monospace font (see --font-mono in globals.css).
- * That is a few words per page, too few to justify a second download.
+ * Identifiers in running text use the platform's monospace font (--font-mono in
+ * globals.css). They are a few words per page, too few for a second download.
  */
 export const inter = Inter({
   subsets: ["latin"],

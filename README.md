@@ -62,13 +62,13 @@ src/
 │   ├── robots.ts
 │   └── sitemap.ts         # generated from content/, cannot go stale
 ├── components/
-│   ├── primitives.tsx     # PageHeader, Section, Row, Facts, Meta, Button, arrows
+│   ├── primitives.tsx     # PageHeader, Section, Row, Topic, Facts, Meta, Inline, Button
 │   ├── Header.tsx  Footer.tsx  ThemeToggle.tsx
 │   ├── GitHubActivity.tsx # GitHub facts and contribution graph, from the snapshot
 │   ├── StateMachine.tsx   # OrderFlow's order lifecycle, static SVG
-│   ├── VideoEmbed.tsx     # YouTube facade: nothing loads until play
+│   ├── VideoEmbed.tsx     # YouTube, but nothing loads until play
 │   └── ContactForm.tsx  CopyEmail.tsx
-├── content/               # all copy and data. No strings live in components.
+├── content/               # the record: every fact on the site, typed
 │   ├── site.ts            # identity, links, bio, résumé metadata, nav
 │   ├── records.ts         # experience, impact, education, credentials, skills
 │   ├── open-source.ts     # upstream PRs; every count on the site derives from it
@@ -80,14 +80,16 @@ scripts/
 └── fetch-github-stats.mjs # GitHub GraphQL → src/content/github-stats.json
 ```
 
-**Content is separated from presentation on purpose.** Updating the site should
-never mean editing JSX. Everything a reader sees is in `src/content/`, and the
-sitemap is generated from the same files, so adding a project registers it
-everywhere at once.
+**The record is separate from the pages.** A job, a pull request, a project or a
+skill is written once, in `src/content/`, and updating it never means editing
+JSX. Counts, project names and the sitemap are derived from those files, so one
+edit reaches every page that mentions it. How to write entries, including the
+`code` and `**bold**` markup they may use, is in
+[docs/CONTENT.md](docs/CONTENT.md).
 
 **Client components are the exception.** The header (to mark the current
 page), the theme toggle, the contact form, the copy-email button and the video
-facade. Every page body renders on the server, and every route ships 103–127 kB
+player. Every page body renders on the server, and every route ships 103–127 kB
 of JavaScript, most of it React itself.
 
 ### Pages
@@ -97,8 +99,8 @@ of JavaScript, most of it React itself.
 | `/`                | The CV on one page: current role, open source, projects, education, contact         |
 | `/experience`      | The current role in full, with measured results; open source; earlier work          |
 | `/projects`        | Systems, each with a case study, and study repositories, which link to GitHub       |
-| `/projects/[slug]` | Case study: overview, demo, facts, design sections, trade-offs                      |
-| `/open-source`     | Every merged pull request: what was wrong, the fix, why it mattered; GitHub activity |
+| `/projects/[slug]` | Overview, screenshot or demo, facts, then the case study                            |
+| `/open-source`     | Each merged pull request: what was wrong, what fixed it; work in review; activity   |
 | `/about`           | Bio, how I work, now, skills, education, certifications, recognition, languages     |
 | `/resume`          | The PDF, previewed, with a download                                                 |
 | `/contact`         | Every channel, and a form                                                           |
@@ -114,21 +116,21 @@ Retired routes (`/education`, `/certifications`, `/tech-stack`, `/ai-journey`,
 The site should read like a well-kept document: a CV you can click through.
 Everything that does not help someone understand the work has been removed.
 
-**One column.** Every page is a single column at a reading measure, 44rem of
-text, with the space between sections doing the work that boxes and cards
-usually do.
+**One column.** Every page is a single column, 44rem wide, with the space
+between sections doing the work that boxes and cards usually do.
 
-**One typeface.** Inter, self-hosted through `next/font`: no request to a font
-CDN, no layout shift. Two weights do almost all the work, 400 for text and 600
-for headings, with 500 for labels and buttons. Hierarchy comes from size,
-weight and grey, never from a second family.
+**One text typeface.** Inter, self-hosted through `next/font`: no request to a
+font CDN, no layout shift. Two weights do almost all the work, 400 for text and
+600 for headings, with 500 for labels, buttons and the phrase that leads a
+point. Hierarchy comes from size, weight and grey. Identifiers are set in the
+platform's monospace, so `PENDING` and `link_error` read as code in a sentence.
 
 **Neutrals only.** No accent colour. Colour is reserved for form errors.
 
 | Token         | Light     | Dark      | Use                                   |
 | ------------- | --------- | --------- | ------------------------------------- |
 | `bg`          | `#ffffff` | `#0b0b0b` | Page                                  |
-| `subtle`      | `#f5f5f5` | `#161616` | Hover, the video placeholder          |
+| `subtle`      | `#f5f5f5` | `#161616` | Hover, the video while it loads       |
 | `fg`          | `#171717` | `#ececec` | Text, primary buttons                 |
 | `muted`       | `#525252` | `#a3a3a3` | Secondary text                        |
 | `faint`       | `#737373` | `#8a8a8a` | Dates, metadata, captions             |
@@ -136,15 +138,15 @@ weight and grey, never from a second family.
 | `rule-strong` | `#d4d4d4` | `#333333` | Input and button borders, underlines  |
 | `danger`      | `#b42318` | `#f97066` | Form errors only                      |
 
-**Two structural devices.** A section title over a hairline, and the row: a date
-or a key in a narrow column, the content beside it. Experience, open source,
-projects, education and the contact details all use the same row, so the site
-reads as one document rather than a set of pages.
+**Two structural devices.** A section title over a hairline, and the row: a
+date, a key or a heading in a narrow column, the content beside it. Experience,
+open source, case studies, education and the contact details all use the same
+row, so the site reads as one document rather than a set of pages.
 
 **No motion.** Nothing moves on its own. There is no animation, 3D, cursor or
 scroll effect; the only transitions are hover colours. An earlier version had a
-3D lattice, ambient sound, a preloader and scroll-linked motion, and each was
-removed because it competed with the content.
+WebGL hero and scroll-linked motion, removed because they competed with the
+content.
 
 **Light and dark follow the system.** The toggle overrides it, and the choice
 is kept in `localStorage` and applied by an inline script before first paint,
@@ -160,9 +162,7 @@ document.
 
 ---
 
-## Decisions worth defending
-
-Things a reviewer might ask about, answered in advance.
+## Design decisions
 
 **The contact form posts to a Cloudflare Worker.** A static export has no
 server, so the one dynamic feature lives beside it
@@ -170,20 +170,20 @@ server, so the one dynamic feature lives beside it
 If the Worker is unreachable the form says so and gives the address to write
 to; it never swallows a message.
 
-**Projects are split into systems and studies.** Presenting coursework as
-product work is the fastest way to lose a senior reviewer. Systems get a case
-study; study repositories link straight to their code.
+**Projects are split into systems and studies.** A system is something designed,
+with trade-offs to write up, so it gets a case study. A study repository is
+practice, is labelled as that, and links straight to its code.
 
-**Skills declare depth, not percentages.** A bar showing Python at 87% is
-unfalsifiable. `core`, `proficient` and `working` are defined on the page, and
-each is a claim that can be questioned.
+**Skills are ordered, not scored.** A bar showing Python at 87% measures
+nothing. Each list runs from what I know best to what I use with the
+documentation open, and the page says so.
 
 **There is no blog until there is writing.** An empty blog page says less than
 no blog page.
 
 **The state diagram is drawn from the code.** OrderFlow's lifecycle diagram is
-a static SVG of the transition tables in the repository's `models.py`, not an
-illustration of them.
+a static SVG of the transition tables in that repository's `models.py`. It has a
+wide and a narrow layout, so it is whole and readable on a phone.
 
 **GitHub data is a committed snapshot, refreshed daily.**
 `scripts/fetch-github-stats.mjs` queries the GraphQL API (profile, languages,

@@ -5,25 +5,21 @@ import {
   Arrow,
   DashList,
   ExternalLink,
+  Inline,
   Meta,
   MoreLink,
   Row,
   Section,
 } from "@/components/primitives";
 import {
-  mergedContributions,
+  highlightedContributions,
   mergedCount,
   mergedProjectNames,
   openCount,
   spell,
 } from "@/content/open-source";
 import { featuredProjects } from "@/content/projects";
-import {
-  academicRecord,
-  currentRole,
-  earlierHistory,
-  workHistory,
-} from "@/content/records";
+import { academicRecord, currentRole, earlierHistory } from "@/content/records";
 import { bio, links, person, resume } from "@/content/site";
 import { formatMonth, formatRange } from "@/lib/utils";
 
@@ -36,7 +32,6 @@ export const metadata: Metadata = {
  * to get in touch. Each section links to the page that has the full version.
  */
 export default function HomePage() {
-  const hackathon = workHistory.find((e) => e.id === "sih");
   const earlier = earlierHistory[0];
 
   return (
@@ -103,23 +98,10 @@ export default function HomePage() {
             </h3>
             <Meta items={[person.companyLegal, currentRole.location]} />
             <DashList
-              items={currentRole.points.slice(0, 4)}
+              items={currentRole.points}
               className="mt-3 text-[0.9375rem] leading-relaxed text-muted"
             />
           </Row>
-
-          {hackathon ? (
-            <Row aside={formatRange(hackathon.start, hackathon.end)}>
-              <h3 className="font-medium">{hackathon.title}</h3>
-              <Meta items={[hackathon.org]} />
-              <p className="mt-2 text-[0.9375rem] leading-relaxed text-muted">
-                {hackathon.points[0]}{" "}
-                <Link href="/projects/postmark" className="link text-fg">
-                  Case study
-                </Link>
-              </p>
-            </Row>
-          ) : null}
 
           {earlier ? (
             <Row aside={formatRange(earlier.start, earlier.end)}>
@@ -139,30 +121,36 @@ export default function HomePage() {
       >
         <p className="mb-6 max-w-[38rem] text-[0.9375rem] leading-relaxed text-muted">
           {spell(mergedCount, true)} pull requests merged into {mergedProjectNames}, each
-          reviewed by the project&apos;s maintainers. {openCount} more are in review.
+          reviewed by the project’s maintainers. Another {spell(openCount)} are in review.
         </p>
-        <ol className="space-y-5">
-          {mergedContributions.map((c) => (
+        <ul className="space-y-8">
+          {highlightedContributions.map((c) => (
             <li key={c.url}>
               <Row aside={formatMonth(c.date.slice(0, 7))}>
-                <ExternalLink href={c.url} className="link">
-                  {c.title}
-                </ExternalLink>
+                <h3 className="font-medium">
+                  <ExternalLink href={c.url} className="link">
+                    {c.title}
+                  </ExternalLink>
+                </h3>
+                <p className="mt-1 text-[0.9375rem] leading-relaxed text-muted">
+                  <Inline text={c.highlight ?? ""} />
+                </p>
                 <Meta
+                  className="mt-1"
                   items={[
                     `${c.project} #${c.number}`,
+                    c.release ? `Released in ${c.release.label}` : null,
                     c.advisory ? (
                       <ExternalLink key="advisory" href={c.advisory.url} className="link">
                         Security advisory
                       </ExternalLink>
                     ) : null,
-                    c.release ? `Released in ${c.release.label}` : null,
                   ]}
                 />
               </Row>
             </li>
           ))}
-        </ol>
+        </ul>
       </Section>
 
       {/* ── Projects ──────────────────────────────────────────────────────── */}
@@ -215,13 +203,13 @@ export default function HomePage() {
             {person.email}
           </a>
           . I usually reply within a day. You can also{" "}
-          <Link href="/contact" className="link text-fg">
-            send a message here
-          </Link>{" "}
-          or{" "}
           <ExternalLink href={links.cal} className="link text-fg">
             book a call
-          </ExternalLink>
+          </ExternalLink>{" "}
+          or{" "}
+          <Link href="/contact" className="link text-fg">
+            send a message here
+          </Link>
           .
         </p>
       </Section>

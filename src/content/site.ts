@@ -1,9 +1,9 @@
 /**
  * Single source of truth for identity and copy.
  *
- * Every visitor-facing string on the site is in this file or its siblings
- * (records.ts, projects.ts, open-source.ts). Nothing is hard-coded into a
- * component, so updating the site never means editing JSX.
+ * Identity, bio and the facts that repeat across pages live here; experience,
+ * projects and open source are in the files beside it. Text may use `code` and
+ * **bold**; see Inline in components/primitives.tsx.
  */
 
 import { mergedCount, mergedProjectNames, spell } from "./open-source";
@@ -14,18 +14,13 @@ export const SITE_URL =
 
 export const person = {
   name: "Subham Bhattacharya",
-  shortName: "Subham",
   role: "Backend Engineer",
   /** The job, as it reads on the résumé. */
   position: "Software Engineer",
   company: "energieleser",
   companyLegal: "nineti GmbH",
   companyUrl: "https://energieleser.de",
-  /**
-   * City-level on purpose. A street address on a public page is a privacy
-   * problem and tells a reader nothing a city does not — the résumé uses the
-   * same form.
-   */
+  /** City-level on purpose, as on the résumé. Never a street address. */
   location: "Mohali, Punjab",
   locality: "Mohali",
   region: "Punjab",
@@ -66,8 +61,7 @@ export const githubUser = "subham-hq";
  */
 export const resume = {
   href: links.resume,
-  /** What a download is saved as — a recruiter's Downloads folder is full of
-   *  files called resume.pdf. */
+  /** What a download is saved as, so the file still says whose résumé it is. */
   filename: "Subham_Bhattacharya_Resume.pdf",
   /** Page one, rendered to an image: a PDF cannot be framed under this CSP,
    *  and mobile browsers render framed PDFs poorly anyway. */
@@ -95,11 +89,11 @@ export const bio = {
   short:
     "Subham Bhattacharya is a backend engineer working in Python and a Software Engineer " +
     "at energieleser (nineti GmbH), where he builds the meter-compatibility chatbot, the " +
-    "operations dashboard's finance integrations and the product configurator. His fixes " +
+    "operations dashboard’s finance integrations and the product configurator. His fixes " +
     `are merged in ${mergedProjectNames}, and he studies Computer Science at BITS Pilani.`,
 
   long: [
-    "I'm Subham Bhattacharya, a backend engineer working mainly in Python, and a Software " +
+    "I’m Subham Bhattacharya, a backend engineer working mainly in Python, and a Software " +
       "Engineer at energieleser (nineti GmbH), which makes smart readers for electricity, " +
       "gas, water and heat meters. I work remotely with the Stuttgart team from Mohali, " +
       "across three live codebases: the bilingual chatbot that tells a customer which " +
@@ -107,71 +101,64 @@ export const bio = {
       "and the product configurator in the shop.",
     "The work I like best is the kind where being almost right is expensive. A finance " +
       "sync that drops one record in a thousand looks fine until the books do not close, " +
-      "so the PayPal sync I built checks itself: every 30-day window against PayPal's own " +
+      "so the PayPal sync I built checks itself: every 30-day window against PayPal’s own " +
       "count, every closing balance against the previous one plus the net. A support reply " +
       "that goes out without anyone reading it has to be safe by construction, so it only " +
       "goes out when every meter and photo in it has been checked.",
     "I measure before and after. When I retrained the water-meter photo classifier, the " +
       "number that mattered was not accuracy alone but how often the chat would show a " +
       "customer a Buy button for the wrong product: 17 times in 194 unseen photos before, " +
-      "once after. Matching changes are replayed against logged customer questions before " +
-      "they merge, so I know which answers moved and why.",
+      "once after.",
     "Open source is where I learned to work inside code I did not write, to someone " +
-      "else's standard. My merged fixes include a Celery chord bug that marked successful " +
-      "tasks as failed, a TLS option in OpenTelemetry's Prometheus exporter whose " +
+      "else’s standard. My merged fixes include a Celery chord bug that marked successful " +
+      "tasks as failed, a TLS option in OpenTelemetry’s Prometheus exporter whose " +
       "safe-looking value turned certificate checks off, and a Strawberry GraphQL " +
-      "pagination bug that bypassed the page-size limit — published as a security " +
-      "advisory with a remediation credit.",
+      "pagination bug that bypassed the page-size limit, published as a security advisory " +
+      "with a remediation credit.",
     "Alongside the job I study Computer Science at BITS Pilani, concentrating on " +
       "computing systems: C, memory, operating systems and networks. The fundamentals keep " +
-      "paying off in Python — knowing what an operation costs, and what the runtime is " +
+      "paying off in Python: knowing what an operation costs, and what the runtime is " +
       "doing underneath, is most of what separates a quick fix from a correct one.",
     "Before software, I was Managing Director of a manufacturing business in Kolkata, " +
       "where I ran operations: production, quality, procurement, inventory and distribution.",
   ],
 
-  /* Written for crawlers and link previews rather than for a reader, so they
-     lead with the hardest verifiable facts — the job and merged upstream work. */
+  /** For search results, which cut a description at about 155 characters. */
   metaDescription:
-    "Subham Bhattacharya — backend engineer working in Python, Software Engineer at " +
-    `energieleser (nineti GmbH). Merged contributions to ${mergedProjectNames}. ` +
-    "Computer Science at BITS Pilani.",
+    "Backend engineer working in Python. Software Engineer at energieleser, with fixes " +
+    `merged in ${mergedProjectNames}.`,
 
+  /** For link previews, which have a little more room. */
   ogDescription:
     "Backend engineer working in Python. Software Engineer at energieleser, with " +
     `${spell(mergedCount)} merged pull requests in ${mergedProjectNames}.`,
 } as const;
 
-/** How I work — the three principles on /about. */
-export const approach = {
-  heading: "Almost right is the expensive kind of wrong.",
-  items: [
-    {
-      title: "Failure modes before features",
-      body:
-        "I map what breaks a system, what happens when it does, and whether it breaks " +
-        "loudly, before I write the happy path. The expensive failure is the quiet one — " +
-        "a sync that drops one record in a thousand looks fine until the books do not close.",
-    },
-    {
-      title: "Measured, before and after",
-      body:
-        "Changes to matching, data or a model are replayed against logged production " +
-        "inputs before they merge, with the numbers in the pull request. The review can " +
-        "then be about the decision rather than about whether it works.",
-    },
-    {
-      title: "Written to be read",
-      body:
-        "Every system has a second reader, usually a later version of me. Small pull " +
-        "requests, tests that fail when a rule breaks, and honest documentation are part " +
-        "of the engineering, not paperwork filed after it.",
-    },
-  ],
-} as const;
+/** How I work: the three principles on /about. */
+export const approach = [
+  {
+    title: "Failure modes first",
+    body:
+      "Before the happy path, I map what can break, what happens when it does, and whether " +
+      "it breaks loudly. The expensive failure is the quiet one.",
+  },
+  {
+    title: "Evidence in the pull request",
+    body:
+      "Changes to matching, data or a model are replayed against logged production inputs " +
+      "before they merge, with the numbers in the pull request. The review can then be " +
+      "about the decision, not about whether it works.",
+  },
+  {
+    title: "Written to be read",
+    body:
+      "Every system has a second reader, usually a later version of me. That means small " +
+      "pull requests, tests that fail when a rule breaks, and honest documentation.",
+  },
+] as const;
 
-/** The "Now" list on /about. A stale entry here is worse than an empty one —
- *  it tells a reader the site was abandoned. Review it monthly. */
+/** The "Now" list on /about, with the month it was last true. Review monthly,
+ *  and delete an entry rather than let it go stale. */
 export const now = {
   updated: "2026-12",
   entries: [
@@ -193,12 +180,12 @@ export const now = {
     {
       key: "Studying",
       label: "pg-lab",
-      detail: "PostgreSQL 18 — MVCC, isolation levels, EXPLAIN ANALYZE",
+      detail: "PostgreSQL 18: MVCC, isolation levels, `EXPLAIN ANALYZE`",
     },
     {
       key: "Learning",
       label: "CS50 AI with Python",
-      detail: "Search, optimisation, learning — in progress",
+      detail: "In progress: search, optimisation, learning",
     },
   ],
 } as const;

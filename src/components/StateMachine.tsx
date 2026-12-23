@@ -10,34 +10,82 @@
  * If those tables change, this drawing has to change with them. It is plain
  * SVG rendered on the server: no script, no animation, and it inherits the
  * page's colours and typeface, so it is correct in both themes and in print.
+ *
+ * The same graph has two layouts, because a drawing that fills the desktop
+ * column is either cropped or unreadable on a phone.
  */
 
+type State = "pending" | "approved" | "fulfilled" | "rejected" | "cancelled";
 type Point = { x: number; y: number };
 
-const NODE_R = 7;
-/** Terminal states carry a second ring, the usual state-diagram convention. */
-const RING_R = 11;
-const GAP = 5;
-const HEAD = 7;
+interface Layout {
+  width: number;
+  height: number;
+  nodes: Record<State, Point>;
+  labels: Record<State, Point & { anchor: "start" | "middle" }>;
+  /** How far the client's edge runs to turn from upwards to level. */
+  bend: number;
+}
 
-const NODES = {
-  pending: { x: 70, y: 110, terminal: false },
-  approved: { x: 290, y: 110, terminal: false },
-  fulfilled: { x: 510, y: 110, terminal: true },
-  rejected: { x: 290, y: 200, terminal: true },
-  cancelled: { x: 510, y: 30, terminal: true },
-} as const;
+const WIDE: Layout = {
+  width: 580,
+  height: 230,
+  nodes: {
+    pending: { x: 70, y: 110 },
+    approved: { x: 290, y: 110 },
+    fulfilled: { x: 510, y: 110 },
+    rejected: { x: 290, y: 200 },
+    cancelled: { x: 510, y: 30 },
+  },
+  labels: {
+    pending: { x: 70, y: 144, anchor: "middle" },
+    approved: { x: 290, y: 144, anchor: "middle" },
+    fulfilled: { x: 510, y: 144, anchor: "middle" },
+    rejected: { x: 307, y: 205, anchor: "start" },
+    cancelled: { x: 510, y: 64, anchor: "middle" },
+  },
+  bend: 70,
+};
 
-type State = keyof typeof NODES;
+const NARROW: Layout = {
+  width: 350,
+  height: 222,
+  nodes: {
+    pending: { x: 36, y: 118 },
+    approved: { x: 172, y: 118 },
+    fulfilled: { x: 306, y: 118 },
+    rejected: { x: 172, y: 200 },
+    cancelled: { x: 306, y: 46 },
+  },
+  labels: {
+    pending: { x: 36, y: 151, anchor: "middle" },
+    approved: { x: 172, y: 151, anchor: "middle" },
+    fulfilled: { x: 306, y: 151, anchor: "middle" },
+    rejected: { x: 190, y: 205, anchor: "start" },
+    cancelled: { x: 306, y: 20, anchor: "middle" },
+  },
+  bend: 60,
+};
 
-const STRAIGHT: [State, State][] = [
+const STATES = Object.keys(WIDE.nodes) as State[];
+
+const STAFF_EDGES: [State, State][] = [
   ["pending", "approved"],
   ["approved", "fulfilled"],
   ["pending", "rejected"],
   ["approved", "cancelled"],
 ];
 
-const radius = (s: State) => (NODES[s].terminal ? RING_R : NODE_R);
+/** Final states carry a second ring, the usual state-diagram convention. */
+const FINAL: ReadonlySet<State> = new Set(["fulfilled", "rejected", "cancelled"]);
+
+const NODE_R = 7;
+const RING_R = 11;
+const GAP = 5;
+const HEAD = 7;
+
+/** Distance from a state's centre to where its edges start and end. */
+const clearance = (state: State) => (FINAL.has(state) ? RING_R : NODE_R) + GAP;
 
 /** A V-shaped head at `tip`, pointing along the unit vector `d`. */
 function arrowHead(tip: Point, d: Point): string {
@@ -51,112 +99,120 @@ function arrowHead(tip: Point, d: Point): string {
   );
 }
 
-function straightEdge(from: State, to: State) {
-  const a = NODES[from];
-  const b = NODES[to];
+function staffEdge({ nodes }: Layout, from: State, to: State) {
+  const a = nodes[from];
+  const b = nodes[to];
   const length = Math.hypot(b.x - a.x, b.y - a.y);
   const d = { x: (b.x - a.x) / length, y: (b.y - a.y) / length };
-  const start = {
-    x: a.x + d.x * (radius(from) + GAP),
-    y: a.y + d.y * (radius(from) + GAP),
-  };
-  const end = { x: b.x - d.x * (radius(to) + GAP), y: b.y - d.y * (radius(to) + GAP) };
+  const start = { x: a.x + d.x * clearance(from), y: a.y + d.y * clearance(from) };
+  const end = { x: b.x - d.x * clearance(to), y: b.y - d.y * clearance(to) };
   return {
     line: `M${start.x.toFixed(2)} ${start.y.toFixed(2)}L${end.x.toFixed(2)} ${end.y.toFixed(2)}`,
     head: arrowHead(end, d),
   };
 }
 
-// The client's cancel edge leaves pending upwards and runs along the top, so
-// it crosses nothing.
-const CLIENT_END: Point = { x: NODES.cancelled.x - RING_R - GAP, y: NODES.cancelled.y };
-const CLIENT_PATH =
-  `M${NODES.pending.x} ${NODES.pending.y - NODE_R - GAP}` +
-  `C${NODES.pending.x} 55 ${NODES.pending.x + 20} 30 ${NODES.pending.x + 70} 30` +
-  `L${CLIENT_END.x} ${CLIENT_END.y}`;
+/** The client's edge leaves pending upwards and runs along the top, so it
+ *  crosses nothing. */
+function clientEdge({ nodes, bend }: Layout) {
+  const { x, y } = nodes.pending;
+  const top = nodes.cancelled.y;
+  const end = { x: nodes.cancelled.x - clearance("cancelled"), y: top };
+  return {
+    line:
+      `M${x} ${y - clearance("pending")}` +
+      `C${x} ${top + 25} ${x + 20} ${top} ${x + bend} ${top}` +
+      `L${end.x} ${top}`,
+    head: arrowHead(end, { x: 1, y: 0 }),
+    label: { x: nodes.approved.x, y: top - 10 },
+  };
+}
 
-const LABEL: Record<State, { x: number; y: number; anchor: "start" | "middle" }> = {
-  pending: { x: 70, y: 140, anchor: "middle" },
-  approved: { x: 290, y: 140, anchor: "middle" },
-  fulfilled: { x: 510, y: 144, anchor: "middle" },
-  rejected: { x: 307, y: 205, anchor: "start" },
-  cancelled: { x: 510, y: 64, anchor: "middle" },
-};
+function Diagram({ layout, className }: { layout: Layout; className: string }) {
+  const client = clientEdge(layout);
+
+  return (
+    <svg
+      viewBox={`0 0 ${layout.width} ${layout.height}`}
+      className={className}
+      role="img"
+      aria-label="Order lifecycle. Staff move a pending order to approved or rejected, and an approved order to fulfilled or cancelled. A client can cancel an order while it is pending. Fulfilled, rejected and cancelled are final states."
+    >
+      <g
+        fill="none"
+        strokeWidth={1.25}
+        strokeLinecap="round"
+        strokeLinejoin="round"
+        style={{ stroke: "var(--faint)" }}
+      >
+        {STAFF_EDGES.map(([from, to]) => {
+          const edge = staffEdge(layout, from, to);
+          return (
+            <g key={`${from}-${to}`}>
+              <path d={edge.line} />
+              <path d={edge.head} />
+            </g>
+          );
+        })}
+        <path d={client.line} strokeDasharray="4 4" />
+        <path d={client.head} />
+      </g>
+
+      <text
+        x={client.label.x}
+        y={client.label.y}
+        textAnchor="middle"
+        style={{ fill: "var(--faint)", fontSize: 12 }}
+      >
+        client cancels while pending
+      </text>
+
+      {STATES.map((state) => {
+        const node = layout.nodes[state];
+        const label = layout.labels[state];
+        return (
+          <g key={state}>
+            <circle
+              cx={node.x}
+              cy={node.y}
+              r={NODE_R}
+              strokeWidth={1.5}
+              style={{ fill: "var(--bg)", stroke: "var(--fg)" }}
+            />
+            {FINAL.has(state) ? (
+              <circle
+                cx={node.x}
+                cy={node.y}
+                r={RING_R}
+                fill="none"
+                strokeWidth={1}
+                style={{ stroke: "var(--fg)" }}
+              />
+            ) : null}
+            <text
+              x={label.x}
+              y={label.y}
+              textAnchor={label.anchor}
+              dominantBaseline="middle"
+              style={{ fill: "var(--fg)", fontSize: 14 }}
+            >
+              {state}
+            </text>
+          </g>
+        );
+      })}
+    </svg>
+  );
+}
 
 export function StateMachine() {
   return (
     <figure className="m-0">
-      <div className="overflow-x-auto">
-        <svg
-          viewBox="0 0 580 230"
-          className="h-auto w-full min-w-[28rem]"
-          role="img"
-          aria-label="Order lifecycle. Staff move a pending order to approved or rejected, and an approved order to fulfilled or cancelled. A client can cancel an order while it is pending. Fulfilled, rejected and cancelled are terminal states."
-        >
-          <g fill="none" strokeWidth={1.25} strokeLinecap="round" strokeLinejoin="round">
-            {STRAIGHT.map(([from, to]) => {
-              const edge = straightEdge(from, to);
-              return (
-                <g key={`${from}-${to}`} style={{ stroke: "var(--faint)" }}>
-                  <path d={edge.line} />
-                  <path d={edge.head} />
-                </g>
-              );
-            })}
-            <g style={{ stroke: "var(--faint)" }}>
-              <path d={CLIENT_PATH} strokeDasharray="4 4" />
-              <path d={arrowHead(CLIENT_END, { x: 1, y: 0 })} />
-            </g>
-          </g>
-
-          <text
-            x={300}
-            y={20}
-            textAnchor="middle"
-            style={{ fill: "var(--faint)", fontSize: 12 }}
-          >
-            client cancels while pending
-          </text>
-
-          {(Object.keys(NODES) as State[]).map((state) => {
-            const node = NODES[state];
-            const label = LABEL[state];
-            return (
-              <g key={state}>
-                <circle
-                  cx={node.x}
-                  cy={node.y}
-                  r={NODE_R}
-                  strokeWidth={1.5}
-                  style={{ fill: "var(--bg)", stroke: "var(--fg)" }}
-                />
-                {node.terminal ? (
-                  <circle
-                    cx={node.x}
-                    cy={node.y}
-                    r={RING_R}
-                    fill="none"
-                    strokeWidth={1}
-                    style={{ stroke: "var(--fg)" }}
-                  />
-                ) : null}
-                <text
-                  x={label.x}
-                  y={label.y}
-                  textAnchor={label.anchor}
-                  dominantBaseline="middle"
-                  style={{ fill: "var(--fg)", fontSize: 14 }}
-                >
-                  {state}
-                </text>
-              </g>
-            );
-          })}
-        </svg>
-      </div>
+      <Diagram layout={WIDE} className="hidden h-auto w-full sm:block" />
+      <Diagram layout={NARROW} className="h-auto w-full max-w-[26rem] sm:hidden" />
       <figcaption className="mt-3 text-sm leading-relaxed text-faint">
-        Every change runs under a row lock and is written to the order&apos;s timeline; a
-        rejection needs a reason. Double ring: terminal state.
+        Staff approve, reject, fulfil or cancel; a client can only cancel, and only while
+        the order is pending. A double ring marks a final state.
       </figcaption>
     </figure>
   );

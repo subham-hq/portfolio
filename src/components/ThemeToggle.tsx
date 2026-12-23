@@ -29,7 +29,7 @@ export function ThemeToggle() {
       <svg
         viewBox="0 0 16 16"
         aria-hidden="true"
-        className="icon-moon size-4"
+        className="light-only size-4"
         fill="none"
         stroke="currentColor"
         strokeWidth={1.4}
@@ -42,7 +42,7 @@ export function ThemeToggle() {
       <svg
         viewBox="0 0 16 16"
         aria-hidden="true"
-        className="icon-sun size-4"
+        className="dark-only size-4"
         fill="none"
         stroke="currentColor"
         strokeWidth={1.4}

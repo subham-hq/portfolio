@@ -25,6 +25,7 @@ export default function ContactPage() {
       />
 
       <Facts
+        ruled
         className="mt-10"
         items={[
           {
