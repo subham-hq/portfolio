@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "generatedAt": "2026-12-24T11:37:37.782Z",
+  "generatedAt": "2026-12-25T11:36:36.641Z",
   "login": "subham-hq",
   "stats": {
     "followers": 519,
@@ -10,7 +10,7 @@
     "pullRequests": 43,
     "issues": 12,
     "reviews": 1,
-    "private": 4652
+    "private": 4654
   },
   "languages": [
     {
@@ -58,7 +58,7 @@
         "url": "https://github.com/subham-hq/portfolio",
         "language": "TypeScript",
         "stars": 2,
-        "updated": "2026-12-23T11:34:25Z"
+        "updated": "2026-12-24T11:37:40Z"
       },
       {
         "name": "orderflow",
@@ -108,7 +108,7 @@
         "url": "https://github.com/subham-hq/portfolio",
         "language": "TypeScript",
         "stars": 2,
-        "updated": "2026-12-23T11:34:25Z"
+        "updated": "2026-12-24T11:37:40Z"
       },
       {
         "name": "neetcode-submissions",
@@ -153,12 +153,12 @@
     ]
   },
   "contributions": {
-    "total": 5313,
+    "total": 5315,
     "lastYear": 5142,
     "currentStreak": {
-      "days": 1,
+      "days": 3,
       "start": "2026-12-23",
-      "end": "2026-12-23"
+      "end": "2026-12-25"
     },
     "longestStreak": {
       "days": 269,
@@ -166,11 +166,6 @@
       "end": "2026-08-31"
     },
     "calendar": [
-      {
-        "date": "2025-12-19",
-        "count": 3,
-        "level": 1
-      },
       {
         "date": "2025-12-20",
         "count": 1,
@@ -2018,8 +2013,13 @@
       },
       {
         "date": "2026-12-24",
-        "count": 0,
-        "level": 0
+        "count": 1,
+        "level": 1
+      },
+      {
+        "date": "2026-12-25",
+        "count": 1,
+        "level": 1
       }
     ]
   }
