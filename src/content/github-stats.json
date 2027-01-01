@@ -1,6 +1,6 @@
 {
   "ok": true,
-  "generatedAt": "2026-12-31T12:25:33.301Z",
+  "generatedAt": "2027-01-01T12:54:08.785Z",
   "login": "subham-hq",
   "stats": {
     "followers": 520,
@@ -58,7 +58,7 @@
         "url": "https://github.com/subham-hq/portfolio",
         "language": "TypeScript",
         "stars": 2,
-        "updated": "2026-12-30T11:57:22Z"
+        "updated": "2026-12-31T12:25:35Z"
       },
       {
         "name": "orderflow",
@@ -108,7 +108,7 @@
         "url": "https://github.com/subham-hq/portfolio",
         "language": "TypeScript",
         "stars": 2,
-        "updated": "2026-12-30T11:57:22Z"
+        "updated": "2026-12-31T12:25:35Z"
       },
       {
         "name": "neetcode-submissions",
@@ -154,7 +154,7 @@
   },
   "contributions": {
     "total": 5320,
-    "lastYear": 5096,
+    "lastYear": 5056,
     "currentStreak": {
       "days": 0,
       "start": null,
@@ -166,11 +166,6 @@
       "end": "2026-08-31"
     },
     "calendar": [
-      {
-        "date": "2025-12-26",
-        "count": 4,
-        "level": 1
-      },
       {
         "date": "2025-12-27",
         "count": 1,
@@ -2018,6 +2013,11 @@
       },
       {
         "date": "2026-12-31",
+        "count": 0,
+        "level": 0
+      },
+      {
+        "date": "2027-01-01",
         "count": 0,
         "level": 0
       }
